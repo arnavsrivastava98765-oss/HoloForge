@@ -108,22 +108,32 @@ const HOLOGRAM_FRAGMENT = /* glsl */ `
 
     float keyLight = clamp(dot(normal, normalize(vec3(0.45, 0.82, 0.36))), 0.0, 1.0);
     float rimLight = clamp(dot(normal, normalize(vec3(-0.6, 0.2, -0.75))), 0.0, 1.0);
+    vec3 halfVec = normalize(normalize(vec3(0.42, 0.88, 0.38)) + normalize(vViewDirection));
+    float spec = pow(max(dot(normal, halfVec), 0.0), 34.0);
 
-    vec3 color = uBaseColor * (0.28 + keyLight * 0.55);
-    color += uEdgeColor * fresnel * 1.25;
-    color += uEdgeColor * pow(max(rimLight, 1e-5), 2.5) * 0.22;
+    vec3 chromaticRim = mix(uEdgeColor, vec3(0.49, 0.56, 1.0), pow(fresnel, 1.85) * 0.52);
+
+    vec3 color = uBaseColor * (0.30 + keyLight * 0.58);
+    color += chromaticRim * fresnel * 1.28;
+    color += uEdgeColor * pow(max(rimLight, 1e-5), 2.5) * 0.24;
+    color += vec3(0.75, 0.94, 1.0) * spec * 0.28;
+
+    // Fine topographic CAD iso-contour rings
+    float contourWave = abs(fract(vLocalPosition.y * 12.0 + 0.5) - 0.5);
+    float contourLine = 1.0 - smoothstep(0.0, 0.045, contourWave);
+    color += uEdgeColor * contourLine * 0.085;
 
     float scan = sin((vWorldPosition.y * uScanDensity) - uTime * uScanSpeed);
     scan = smoothstep(0.55, 1.0, scan);
-    color += uEdgeColor * scan * 0.11;
+    color += uEdgeColor * scan * 0.12;
 
     float sweep = smoothstep(0.985, 1.0, sin(vWorldPosition.y * 1.6 - uTime * 0.85));
-    color += uEdgeColor * sweep * 0.5;
+    color += mix(uEdgeColor, vec3(0.86, 0.97, 1.0), 0.45) * sweep * 0.55;
 
-    float shimmer = hash13(floor(vWorldPosition * 90.0)) * 0.05;
+    float shimmer = hash13(floor(vWorldPosition * 90.0)) * 0.045;
     color += shimmer * uEdgeColor;
 
-    float alpha = uOpacity + fresnel * 0.5 + scan * 0.05;
+    float alpha = uOpacity + fresnel * 0.5 + scan * 0.05 + contourLine * 0.04;
     color = applyOverlays(color, alpha);
 
     if (uDissolve > 0.001) {
@@ -131,9 +141,9 @@ const HOLOGRAM_FRAGMENT = /* glsl */ `
       if (noise < uDissolve) {
         discard;
       }
-      color += uEdgeColor * smoothstep(uDissolve, uDissolve + 0.08, noise) * 0.0;
-      float edgeGlow = 1.0 - smoothstep(uDissolve, uDissolve + 0.07, noise);
-      color += uEdgeColor * edgeGlow * 1.8;
+      float edgeGlow = 1.0 - smoothstep(uDissolve, uDissolve + 0.085, noise);
+      float hotEdge = 1.0 - smoothstep(uDissolve, uDissolve + 0.025, noise);
+      color += uEdgeColor * edgeGlow * 1.85 + vec3(0.88, 0.98, 1.0) * hotEdge * 1.2;
     }
 
     gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
@@ -347,13 +357,13 @@ const PARTICLE_FRAGMENT = /* glsl */ `
       discard;
     }
 
-    float core = 1.0 - smoothstep(0.0, 0.18, d);
+    float core = 1.0 - smoothstep(0.0, 0.20, d);
     float glow = 1.0 - smoothstep(0.0, 0.5, d);
 
     vec3 color = flowRamp(clamp(vPressure, 0.0, 1.0));
-    color += vec3(1.0) * core * 0.55;
+    color += vec3(0.92, 0.98, 1.0) * core * 0.72;
 
-    float alpha = vAlpha * (glow * 0.72 + core * 0.9);
+    float alpha = vAlpha * (glow * 0.78 + core * 0.95);
 
     gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
     #include <tonemapping_fragment>
@@ -412,6 +422,8 @@ const GRID_FRAGMENT = /* glsl */ `
   uniform float uRadius;
   uniform float uRingSpacing;
   uniform float uSpokeCount;
+  uniform vec3  uBrushPoint;
+  uniform float uBrushActive;
 
   varying vec2 vUv;
   varying vec3 vWorldPosition;
@@ -433,12 +445,20 @@ const GRID_FRAGMENT = /* glsl */ `
     float spokes = smoothstep(0.985, 1.0, spokePhase) + smoothstep(0.015, 0.0, spokePhase);
     spokes *= smoothstep(0.08, 0.45, radial);
 
+    float cardinalPhase = fract((angle / 6.2831853) * 12.0);
+    float cardinals = (smoothstep(0.98, 1.0, cardinalPhase) + smoothstep(0.02, 0.0, cardinalPhase))
+      * smoothstep(0.28, 0.34, radial)
+      * (1.0 - smoothstep(0.86, 0.94, radial));
+
     float pulse = smoothstep(0.02, 0.0, abs(fract(dist / uRadius - uTime * 0.1) - 0.5) - 0.48);
 
-    float strength = rings * 0.55 + spokes * 0.32 + pulse * 0.4;
-    float falloff = 1.0 - smoothstep(0.25, 1.0, radial);
+    float brushDist = length(vWorldPosition.xz - uBrushPoint.xz);
+    float brushBeacon = uBrushActive * (1.0 - smoothstep(0.0, 1.65, brushDist)) * 0.58;
 
-    vec3 color = uColor * strength;
+    float strength = rings * 0.52 + spokes * 0.28 + cardinals * 0.35 + pulse * 0.4 + brushBeacon;
+    float falloff = 1.0 - smoothstep(0.24, 1.0, radial);
+
+    vec3 color = mix(uColor, vec3(0.75, 0.94, 1.0), clamp(brushBeacon, 0.0, 0.6)) * strength;
     float alpha = strength * falloff * 0.65;
 
     gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
@@ -453,6 +473,8 @@ export interface GridUniforms {
   uRadius: { value: number };
   uRingSpacing: { value: number };
   uSpokeCount: { value: number };
+  uBrushPoint: { value: Vector3 };
+  uBrushActive: { value: number };
 }
 
 export function createFloorGridMaterial(): {
@@ -461,10 +483,12 @@ export function createFloorGridMaterial(): {
 } {
   const uniforms: GridUniforms = {
     uTime: { value: 0 },
-    uColor: { value: new Color("#00f0ff") },
+    uColor: { value: new Color("#38bdf8") },
     uRadius: { value: 14 },
     uRingSpacing: { value: 0.72 },
     uSpokeCount: { value: 48 },
+    uBrushPoint: { value: new Vector3() },
+    uBrushActive: { value: 0 },
   };
 
   const material = new ShaderMaterial({

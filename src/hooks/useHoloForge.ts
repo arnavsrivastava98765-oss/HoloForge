@@ -912,6 +912,7 @@ export function useHoloForge() {
       redo,
       resetMesh,
       exportStl,
+      replayIntro: () => engineRef.current?.playIntroSequence(),
       toggleMute,
       toggleFullscreen,
       togglePip,

@@ -170,6 +170,9 @@ export class HoloEngine {
   private pendingZoomScale = 1;
   private targetDisplayScale = 1;
   private currentDisplayScale = 1;
+  private introAnim = { active: false, elapsed: 0, duration: 2.8 };
+  private readonly introStartCam = new Vector3(7.1, 4.1, 7.8);
+  private readonly introEndCam = new Vector3(4.6, 2.7, 5.1);
   private readonly reticleTargets: Record<"left" | "right", Vector3> = {
     left: new Vector3(),
     right: new Vector3(),
@@ -217,7 +220,7 @@ export class HoloEngine {
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.08;
     this.renderer.localClippingEnabled = true;
 
     const domElement = this.renderer.domElement;
@@ -249,9 +252,9 @@ export class HoloEngine {
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.bloomPass = new UnrealBloomPass(
       new Vector2(1, 1),
-      0.42,
-      0.4,
-      0.78,
+      0.36,
+      0.34,
+      0.8,
     );
     this.outputPass = new OutputPass();
 
@@ -570,6 +573,8 @@ export class HoloEngine {
     this.surface.uniforms.uBrushPoint.value.copy(result.worldPoint);
     this.surface.uniforms.uBrushRadius.value =
       this.brush.radius * this.modelGroup.scale.x;
+    this.floorUniforms.uBrushActive.value = 1;
+    this.floorUniforms.uBrushPoint.value.copy(result.worldPoint);
 
     const hit: BrushHit = {
       point: result.worldPoint.clone(),
@@ -582,6 +587,7 @@ export class HoloEngine {
   private hideBrushHit(): void {
     this.brushRing.visible = false;
     this.surface.uniforms.uBrushActive.value = 0;
+    this.floorUniforms.uBrushActive.value = 0;
     this.callbacks.onBrushHit(null);
   }
 
@@ -589,6 +595,7 @@ export class HoloEngine {
     if (!this.mouseStudioEnabled || this.disposed) {
       return;
     }
+    this.introAnim.active = false;
 
     const orbiting =
       event.button === 2 || (event.button === 0 && event.altKey);
@@ -754,11 +761,27 @@ export class HoloEngine {
 
     const timeSeconds = timeMs / 1000;
 
+    if (this.introAnim.active) {
+      this.introAnim.elapsed += deltaSeconds;
+      const t = Math.min(1, this.introAnim.elapsed / this.introAnim.duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      this.camera.position.lerpVectors(
+        this.introStartCam,
+        this.introEndCam,
+        eased,
+      );
+      this.camera.lookAt(this.controls.target);
+      if (t >= 1) {
+        this.introAnim.active = false;
+      }
+    }
+
     if (
       Math.abs(this.pendingOrbitTheta) > 1e-5 ||
       Math.abs(this.pendingOrbitPhi) > 1e-5 ||
       Math.abs(this.pendingZoomScale - 1) > 1e-4
     ) {
+      this.introAnim.active = false;
       const step = 1 - Math.pow(0.00018, deltaSeconds);
       const zoomStep = 1 - Math.pow(0.0004, deltaSeconds);
       const dTheta = this.pendingOrbitTheta * step;
@@ -887,6 +910,21 @@ export class HoloEngine {
     this.composer.render(deltaSeconds);
     this.animationFrame = requestAnimationFrame(this.animate);
   };
+
+  /**
+   * Synchronized visual reveal sweep triggered when the opening curtain clears.
+   * Preserves geometry state and yields immediately on manual camera interaction.
+   */
+  public playIntroSequence(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.dissolve = 1;
+    this.introAnim = { active: true, elapsed: 0, duration: 2.8 };
+    this.camera.position.copy(this.introStartCam);
+    this.camera.lookAt(this.controls.target);
+    this.controls.update();
+  }
 
   public setPreset(preset: PresetId): void {
     if (preset === this.preset || this.disposed) {

@@ -94,7 +94,13 @@ npm run preview
     ├── audio/
     │   └── AudioEngine.ts     # Web Audio procedural sound effects
     ├── components/
-    │   ├── ui/StudioPrimitives.tsx
+    │   ├── ui/
+    │   │   ├── CinematicIntro.tsx       # 50s monochrome opening showcase
+    │   │   ├── CursorSwarmCanvas.tsx    # 3,600+ micro-cursor trajectory canvas engine
+    │   │   ├── LiveCodeEcho.tsx         # Live typed CAD command stream
+    │   │   ├── PerimeterComputerHud.tsx # Scattered monochrome engineering modules
+    │   │   ├── StudioCursor.tsx         # Physics-spring reticle & click ripples
+    │   │   └── StudioPrimitives.tsx     # Glass surfaces & motion controls
     │   ├── BiometricPip.tsx   # Vision PiP & hand link status
     │   ├── BottomBar.tsx      # Controls legend & keyboard shortcuts
     │   ├── ControlWing.tsx    # Sculpt tools, inspection & wind tunnel panel

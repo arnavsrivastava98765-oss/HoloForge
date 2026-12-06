@@ -7,6 +7,7 @@ import {
   Mic,
   MicOff,
   MousePointer2,
+  Play,
   Redo2,
   RotateCcw,
   Undo2,
@@ -44,6 +45,7 @@ interface TopBarProps {
   onToggleMute: () => void;
   onToggleFullscreen: () => void;
   onExportStl: () => void;
+  onReplayIntro?: () => void;
 }
 
 export function TopBar({
@@ -66,6 +68,7 @@ export function TopBar({
   onToggleMute,
   onToggleFullscreen,
   onExportStl,
+  onReplayIntro,
 }: TopBarProps) {
   const prefersReduced = useReducedMotion();
   const voiceListening = voiceStatus === "listening" || voiceStatus === "starting";
@@ -354,6 +357,19 @@ export function TopBar({
               <Maximize2 className="h-3.5 w-3.5" />
             )}
           </motion.button>
+
+          {onReplayIntro && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={onReplayIntro}
+              title="Replay Opening Sequence"
+              aria-label="Replay Opening Sequence"
+              className="hidden sm:inline-flex rounded-xl border border-white/10 bg-black/45 p-1.5 text-slate-300 transition hover:border-sky-300/35 hover:text-sky-200"
+            >
+              <Play className="h-3.5 w-3.5" />
+            </motion.button>
+          )}
 
           <motion.button
             type="button"

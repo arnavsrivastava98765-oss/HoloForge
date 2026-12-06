@@ -14,6 +14,9 @@ export default {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', '"Space Grotesk"', "system-ui", "sans-serif"],
         display: ['"Space Grotesk"', '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        hero: ['"Syne"', '"Space Grotesk"', "system-ui", "sans-serif"],
+        serif: ['"Instrument Serif"', "Georgia", "serif"],
+        script: ['"Great Vibes"', '"Pinyon Script"', "cursive"],
         mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
