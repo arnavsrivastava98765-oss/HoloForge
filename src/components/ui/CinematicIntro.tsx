@@ -16,9 +16,10 @@ const STUDIO_CALM_EASE = [0.22, 1, 0.36, 1] as const;
 const TOTAL_INTRO_MS = 50000;
 
 /**
- * 50-second slow-motion monochrome atelier showcase:
- * Pure #000000 black void -> 1 lone white cursor -> 3,600 small white pointers weaving
- * path trails, forming scattered monochrome engineering HUDs + HOLOFORGE + long-cursive "Made by Arnav".
+ * 50-second sequential monochrome atelier showcase:
+ * Phase 1-3 (0-30.5s): Pure black space -> lone cursor -> 3,600 pointers forge HOLOFORGE + compact "by-Arnavvv"
+ * Phase 4 (30.5-45.8s): Outward trace wires & 950 pointers build scattered computer surroundings
+ * Phase 5 (45.8-50.0s): Calm equilibrium -> release into Screen 2 3D viewport
  */
 export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   const prefersReduced = Boolean(useReducedMotion());
@@ -119,7 +120,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       }}
       className="fixed inset-0 z-50 overflow-hidden bg-black select-none"
     >
-      {/* Ultra-restrained neutral white-mist spotlight over pure #000000 black (Zero AI colors) */}
+      {/* Pure black void with ultra-subtle neutral spotlight after lone pioneer click */}
       <motion.div
         initial={{ opacity: prefersReduced ? 1 : 0 }}
         animate={{ opacity: 1 }}
@@ -127,18 +128,18 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(560px circle at var(--ix, 50%) var(--iy, 47%), rgba(255, 255, 255, 0.045), rgba(10, 10, 12, 0.45) 52%, #000000 88%)",
+            "radial-gradient(560px circle at var(--ix, 50%) var(--iy, 45%), rgba(255, 255, 255, 0.045), rgba(10, 10, 12, 0.45) 52%, #000000 88%)",
         }}
       />
       <motion.div
         initial={{ opacity: prefersReduced ? 0.28 : 0 }}
-        animate={{ opacity: 0.25 }}
-        transition={{ duration: 4.0, delay: prefersReduced ? 0 : 12.0 }}
+        animate={{ opacity: 0.24 }}
+        transition={{ duration: 4.0, delay: prefersReduced ? 0 : 30.8 }}
         className="pointer-events-none absolute inset-0 studio-dot-matrix"
       />
       <div className="pointer-events-none absolute inset-0 studio-grain" />
 
-      {/* Scattered Monochrome Swiss Computer Panels */}
+      {/* Scattered Monochrome Computer Surrounds (triggered AFTER alphabets finish at 30.5s) */}
       <PerimeterComputerHud
         vw={vp.w}
         vh={vp.h}
@@ -150,23 +151,23 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       {/* High-DPI 3,600 Micro White-Cursor Swarm Engine */}
       <CursorSwarmCanvas reducedMotion={prefersReduced} />
 
-      {/* Pure White/Platinum Light Fill Inside Micro-Cursor Silhouettes (t = 44s+) */}
+      {/* Monochrome Light Fill Inside Completed Alphabets — waited cleanly until surroundings also finish (t = 44.5s) */}
       <div className="pointer-events-none fixed inset-0 z-30">
-        {/* Upper Title: HOLOFORGE synced cleanly with Canvas (top: 40.5%) */}
+        {/* Upper Title: HOLOFORGE synced cleanly with Canvas (top: 43%) */}
         <div
           className="absolute inset-x-0 -translate-y-1/2 text-center"
-          style={{ top: "40.5%" }}
+          style={{ top: "43%" }}
         >
           <motion.h1
             aria-label="HOLOFORGE"
             initial={{
               opacity: prefersReduced ? 1 : 0,
-              filter: prefersReduced ? "blur(0px)" : "blur(12px)",
+              filter: prefersReduced ? "blur(0px)" : "blur(10px)",
             }}
             animate={{ opacity: 0.96, filter: "blur(0px)" }}
             transition={{
-              duration: 2.8,
-              delay: prefersReduced ? 0 : 44.2,
+              duration: 2.2,
+              delay: prefersReduced ? 0 : 44.5,
               ease: STUDIO_CALM_EASE,
             }}
             className="font-hero whitespace-nowrap font-extrabold leading-none tracking-normal text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-100 to-zinc-400 drop-shadow-[0_0_26px_rgba(255,255,255,0.18)]"
@@ -176,87 +177,32 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
           </motion.h1>
         </div>
 
-        {/* Center Architectural Hairline Divider */}
-        <div
-          className="absolute inset-x-0 -translate-y-1/2 flex justify-center"
-          style={{ top: "49.5%" }}
-        >
-          <motion.div
-            initial={{ scaleX: prefersReduced ? 1 : 0, opacity: prefersReduced ? 1 : 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{
-              duration: 2.8,
-              delay: prefersReduced ? 0 : 42.5,
-              ease: STUDIO_CALM_EASE,
-            }}
-            className="h-px w-64 sm:w-[440px] origin-center bg-gradient-to-r from-transparent via-white/45 to-transparent"
-          />
-        </div>
-
-        {/* Lower Signature: Made by Arnav in flowing long cursive (top: 58.5%) */}
+        {/* Compact Small Hallmark "by-Arnavvv" Tucked Directly Below HOLOFORGE */}
         <div
           className="absolute inset-x-0 -translate-y-1/2 flex justify-center text-center"
-          style={{ top: "58.5%" }}
+          style={{ top: "calc(43% + clamp(22px, 5.208vw, 57px) + 12px)" }}
         >
-          <div className="relative inline-flex flex-col items-center">
-            <motion.div
-              initial={{
-                clipPath: prefersReduced
-                  ? "inset(0% 0% 0% 0%)"
-                  : "inset(0% 100% 0% 0%)",
-                opacity: prefersReduced ? 1 : 0,
-              }}
-              animate={{
-                clipPath: "inset(0% 0% 0% 0%)",
-                opacity: 1,
-              }}
-              transition={{
-                duration: 2.8,
-                delay: prefersReduced ? 0 : 45.0,
-                ease: [0.25, 0.08, 0.25, 1],
-              }}
-              className="relative whitespace-nowrap px-4 font-script leading-none text-white drop-shadow-[0_0_24px_rgba(255,255,255,0.28)]"
-              style={{ fontSize: "clamp(34px, 7.2vw, 80px)" }}
-            >
-              Made by Arnav
-              {!prefersReduced && (
-                <span
-                  aria-hidden="true"
-                  className="studio-shimmer-bar pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-                />
-              )}
-            </motion.div>
-
-            {/* Monochrome Calligraphic Swash Stroke */}
-            <svg
-              viewBox="0 0 380 34"
-              className="pointer-events-none absolute top-full mt-1 w-64 sm:w-96 overflow-visible"
-              aria-hidden="true"
-            >
-              <motion.path
-                d="M 16 17 C 110 31, 240 4, 364 15"
-                fill="none"
-                stroke="url(#monoSwashGrad)"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                initial={{ pathLength: prefersReduced ? 1 : 0, opacity: prefersReduced ? 1 : 0 }}
-                animate={{ pathLength: 1, opacity: 0.85 }}
-                transition={{
-                  duration: 2.2,
-                  delay: prefersReduced ? 0 : 45.8,
-                  ease: STUDIO_CALM_EASE,
-                }}
-              />
-              <defs>
-                <linearGradient id="monoSwashGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-                  <stop offset="35%" stopColor="rgba(255,255,255,0.75)" />
-                  <stop offset="75%" stopColor="rgba(212,212,216,0.7)" />
-                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
+          <motion.div
+            initial={{
+              clipPath: prefersReduced
+                ? "inset(0% 0% 0% 0%)"
+                : "inset(0% 100% 0% 0%)",
+              opacity: prefersReduced ? 1 : 0,
+            }}
+            animate={{
+              clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
+            }}
+            transition={{
+              duration: 1.8,
+              delay: prefersReduced ? 0 : 44.75,
+              ease: [0.25, 0.08, 0.25, 1],
+            }}
+            className="relative whitespace-nowrap px-2 font-serif italic leading-none tracking-normal text-zinc-100 drop-shadow-[0_0_16px_rgba(255,255,255,0.22)]"
+            style={{ fontSize: "clamp(18px, 1.9vw, 26px)" }}
+          >
+            by-Arnavvv
+          </motion.div>
         </div>
       </div>
     </motion.section>

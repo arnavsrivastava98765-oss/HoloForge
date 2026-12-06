@@ -127,11 +127,11 @@ export function App() {
             <button
               type="button"
               onClick={handleReplayIntro}
-              title="HoloForge Studio by Arnav — Click to replay opening showcase"
-              className="pointer-events-auto fixed bottom-3 left-3 z-20 hidden lg:inline-flex items-baseline gap-1.5 rounded-xl px-3 py-1 studio-glass transition hover:border-sky-300/35 studio-card-enter"
+              title="HoloForge by-Arnavvv — Click to replay opening showcase"
+              className="pointer-events-auto fixed bottom-3 left-3 z-20 hidden lg:inline-flex items-baseline rounded-xl px-3 py-1 studio-glass transition hover:border-white/30 studio-card-enter"
             >
-              <span className="font-script text-[20px] leading-none text-slate-100">
-                Made by Arnav
+              <span className="font-serif italic text-[17px] leading-none tracking-wide text-zinc-100">
+                by-Arnavvv
               </span>
             </button>
 

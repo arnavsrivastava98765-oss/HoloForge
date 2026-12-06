@@ -11,7 +11,7 @@ interface SwarmParticle {
   vy: number;
   tx: number;
   ty: number;
-  role: 0 | 1 | 2; // 0 = HOLOFORGE, 1 = Made by Arnav, 2 = scattered monochrome HUD
+  role: 0 | 1 | 2; // 0 = HOLOFORGE, 1 = by-Arnavvv, 2 = scattered monochrome HUD (post-30.5s)
   birthSec: number;
   lockSec: number;
   scale: number;
@@ -40,8 +40,8 @@ export interface ScatteredRect {
 }
 
 const TOTAL_CURSORS = 3600;
-const TITLE_COUNT = 2000;
-const SCRIPT_COUNT = 850;
+const TITLE_COUNT = 2350;
+const HALLMARK_COUNT = 300;
 const RIBBON_TRAIL_COUNT = 480;
 const TRAIL_POINTS = 16;
 
@@ -55,7 +55,6 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** Pure achromatic white / pearl / platinum / zinc pointer sprites (Zero AI colors). */
 function buildCursorSprites(dpr: number): HTMLCanvasElement[] {
   const strokes = ["#ffffff", "#f4f4f5", "#d4d4d8", "#a1a1aa"];
   const logicalW = 13;
@@ -95,54 +94,57 @@ function sampleFontPoints(
   centerY: number,
   targetCount: number,
   rand: () => number,
+  superSample = 1,
 ): Array<{ x: number; y: number; xNorm: number }> {
+  const w = Math.max(320, Math.round(vw * superSample));
+  const h = Math.max(240, Math.round(vh * superSample));
   const off = document.createElement("canvas");
-  off.width = Math.max(320, Math.round(vw));
-  off.height = Math.max(240, Math.round(vh));
+  off.width = w;
+  off.height = h;
   const ctx = off.getContext("2d", { willReadFrequently: true });
   if (!ctx) return [];
 
-  ctx.clearRect(0, 0, off.width, off.height);
+  const cx = centerX * superSample;
+  const cy = centerY * superSample;
+
+  ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = fontCss;
-  ctx.fillText(text, centerX, centerY);
+  ctx.fillText(text, cx, cy);
 
   const metrics = ctx.measureText(text);
-  const textWidth = Math.max(120, metrics.width);
-  const minX = Math.max(0, Math.floor(centerX - textWidth * 0.56));
-  const maxX = Math.min(off.width - 1, Math.ceil(centerX + textWidth * 0.56));
-  const minY = Math.max(0, Math.floor(centerY - 115));
-  const maxY = Math.min(off.height - 1, Math.ceil(centerY + 115));
+  const textWidth = Math.max(80 * superSample, metrics.width);
+  const minX = Math.max(0, Math.floor(cx - textWidth * 0.58));
+  const maxX = Math.min(w - 1, Math.ceil(cx + textWidth * 0.58));
+  const minY = Math.max(0, Math.floor(cy - 110 * superSample));
+  const maxY = Math.min(h - 1, Math.ceil(cy + 110 * superSample));
 
-  const img = ctx.getImageData(0, 0, off.width, off.height).data;
+  const img = ctx.getImageData(0, 0, w, h).data;
   const edgePts: Array<{ x: number; y: number; xNorm: number }> = [];
   const innerPts: Array<{ x: number; y: number; xNorm: number }> = [];
 
   const step = 2;
   for (let y = minY; y <= maxY; y += step) {
     for (let x = minX; x <= maxX; x += step) {
-      const idx = (y * off.width + x) * 4 + 3;
-      if (img[idx] > 102) {
-        const leftA = x > 1 ? img[(y * off.width + (x - step)) * 4 + 3] : 0;
-        const rightA =
-          x + step < off.width ? img[(y * off.width + (x + step)) * 4 + 3] : 0;
-        const upA = y > 1 ? img[((y - step) * off.width + x) * 4 + 3] : 0;
-        const downA =
-          y + step < off.height
-            ? img[((y + step) * off.width + x) * 4 + 3]
-            : 0;
+      const idx = (y * w + x) * 4 + 3;
+      if (img[idx] > 96) {
+        const leftA = x > 1 ? img[(y * w + (x - step)) * 4 + 3] : 0;
+        const rightA = x + step < w ? img[(y * w + (x + step)) * 4 + 3] : 0;
+        const upA = y > 1 ? img[((y - step) * w + x) * 4 + 3] : 0;
+        const downA = y + step < h ? img[((y + step) * w + x) * 4 + 3] : 0;
         const isEdge = leftA < 85 || rightA < 85 || upA < 85 || downA < 85;
         const xNorm = Math.min(
           1,
-          Math.max(0, (x - (centerX - textWidth * 0.5)) / textWidth),
+          Math.max(0, (x - (cx - textWidth * 0.5)) / textWidth),
         );
 
+        const pt = { x: x / superSample, y: y / superSample, xNorm };
         if (isEdge) {
-          edgePts.push({ x, y, xNorm });
+          edgePts.push(pt);
         } else {
-          innerPts.push({ x, y, xNorm });
+          innerPts.push(pt);
         }
       }
     }
@@ -162,12 +164,12 @@ function sampleFontPoints(
   shuffle(innerPts);
 
   const combined = [
-    ...edgePts.slice(0, Math.floor(targetCount * 0.82)),
+    ...edgePts.slice(0, Math.floor(targetCount * 0.85)),
     ...innerPts,
   ];
   if (combined.length === 0) {
     return Array.from({ length: targetCount }, (_, i) => ({
-      x: centerX + (i / targetCount - 0.5) * vw * 0.5,
+      x: centerX + (i / targetCount - 0.5) * 160,
       y: centerY,
       xNorm: i / targetCount,
     }));
@@ -177,8 +179,8 @@ function sampleFontPoints(
   for (let i = 0; i < targetCount; i += 1) {
     const src = combined[i % combined.length];
     out.push({
-      x: src.x + (rand() - 0.5) * 0.9,
-      y: src.y + (rand() - 0.5) * 0.9,
+      x: src.x + (rand() - 0.5) * 0.7,
+      y: src.y + (rand() - 0.5) * 0.7,
       xNorm: src.xNorm,
     });
   }
@@ -186,7 +188,7 @@ function sampleFontPoints(
 }
 
 /**
- * Staggered asymmetric layout slots framing center typography in open black space.
+ * Staggered asymmetric layout slots around outer margins.
  */
 export function getScatteredSurroundingRects(
   vw: number,
@@ -194,49 +196,42 @@ export function getScatteredSurroundingRects(
 ): ScatteredRect[] {
   const wide = vw >= 1280;
   return [
-    // 0: Upper-left offset SHADER // SOURCE block
     {
       x: Math.round(wide ? vw * 0.04 : 16),
       y: Math.round(vh * 0.062),
       w: wide ? 252 : 210,
       h: wide ? 140 : 120,
     },
-    // 1: Upper-center-right GPU spec chip
     {
       x: Math.round(vw - (wide ? 216 : 190) - (wide ? vw * 0.19 : 24)),
       y: Math.round(vh * 0.048),
       w: wide ? 216 : 190,
       h: 64,
     },
-    // 2: Mid-left monochrome sine & trajectory counter
     {
       x: Math.round(wide ? vw * 0.025 : 14),
       y: Math.round(vh * 0.365),
       w: wide ? 154 : 128,
       h: 90,
     },
-    // 3: Mid-right tall monochrome spectrum bars
     {
       x: Math.round(vw - (wide ? 168 : 134) - (wide ? vw * 0.025 : 14)),
       y: Math.round(vh * 0.305),
       w: wide ? 168 : 134,
       h: wide ? 202 : 176,
     },
-    // 4: Lower-left staggered kernel log
     {
       x: Math.round(wide ? vw * 0.065 : 18),
       y: Math.round(vh - 126 - (wide ? vh * 0.125 : vh * 0.105)),
       w: wide ? 250 : 210,
       h: 126,
     },
-    // 5: Bottom-left-center loose hex register chip
     {
       x: Math.round(wide ? vw * 0.28 : vw * 0.275),
       y: Math.round(vh - 42 - vh * 0.044),
       w: wide ? 228 : 196,
       h: 42,
     },
-    // 6: Lower-right diagonal azimuth compass & NACA curve
     {
       x: Math.round(vw - (wide ? 254 : 208) - (wide ? vw * 0.052 : 18)),
       y: Math.round(vh - 134 - vh * 0.084),
@@ -268,7 +263,7 @@ function samplePioneerCurve(
   vh: number,
 ): { x: number; y: number } {
   const cx = vw * 0.5;
-  const cy = vh * 0.47;
+  const cy = vh * 0.45;
   const p0x = vw * 0.89;
   const p0y = vh * 0.85;
   const p1x = vw * 0.14;
@@ -294,8 +289,11 @@ function samplePioneerCurve(
 }
 
 /**
- * 50-second glacial high-DPI canvas swarm:
- * 3,600 ultra-small pure-white pointers + monochrome silver trajectory paths.
+ * Sequential 50s monochrome cursor-swarm engine:
+ * 0-15s: Black void -> 1 pioneer cursor -> 3,600 white pointers multiply
+ * 14.5-30.5s: Letters ONLY ("HOLOFORGE" + small "by-Arnavvv" right underneath) in dark solitude
+ * 30.5-45.8s: Routing wires radiate outward & 950 pointers go create scattered surroundings
+ * 45.8-50.0s: Full calm equilibrium -> radial dispersion into 3D viewport
  */
 export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -330,10 +328,13 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
       canvas.height = Math.round(vh * dpr);
 
       const sprites = buildCursorSprites(dpr);
-      const rand = mulberry32(0x50000001);
+      const rand = mulberry32(0x50000002);
 
       const titleSize = Math.round(Math.min(vw * 0.084, 92));
-      const scriptSize = Math.round(Math.min(vw * 0.072, 80));
+      const titleCenterY = vh * 0.43;
+
+      const hallmarkSize = Math.round(Math.min(Math.max(18, vw * 0.019), 26));
+      const hallmarkCenterY = titleCenterY + Math.round(titleSize * 0.62) + 12;
 
       const titlePoints = sampleFontPoints(
         vw,
@@ -341,48 +342,51 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
         "HOLOFORGE",
         `800 ${titleSize}px "Syne", "Space Grotesk", sans-serif`,
         vw * 0.5,
-        vh * 0.405,
+        titleCenterY,
         TITLE_COUNT,
         rand,
+        1,
       );
 
-      const scriptPoints = sampleFontPoints(
+      // Supersampled 2x rasterization so thin compact "by-Arnavvv" strokes stay sharp!
+      const hallmarkPoints = sampleFontPoints(
         vw,
         vh,
-        "Made by Arnav",
-        `400 ${scriptSize}px "Great Vibes", "Pinyon Script", cursive`,
+        "by-Arnavvv",
+        `italic 400 ${hallmarkSize * 2}px "Instrument Serif", Georgia, serif`,
         vw * 0.5,
-        vh * 0.585,
-        SCRIPT_COUNT,
+        hallmarkCenterY,
+        HALLMARK_COUNT,
         rand,
+        2,
       );
 
       const scatteredRects = getScatteredSurroundingRects(vw, vh);
       const cx = vw * 0.5;
-      const cy = vh * 0.47;
+      const cy = vh * 0.45;
 
       const particles: SwarmParticle[] = [];
-      const outerCount = TOTAL_CURSORS - TITLE_COUNT - SCRIPT_COUNT;
+      const outerCount = TOTAL_CURSORS - TITLE_COUNT - HALLMARK_COUNT;
 
-      // 50-second glacial cascade birth timeline (`1.8s` pioneer -> `8.0s..17.4s` cascade)
+      // Cascade waves unfold 1.8s -> 14.8s
       const makeWaveBirth = (idx: number, total: number): number => {
         if (idx === 0) return 1.8;
-        if (idx <= 3) return 8.0 + rand() * 0.6;
-        if (idx <= 16) return 9.2 + rand() * 0.9;
-        if (idx <= 64) return 10.7 + rand() * 1.1;
-        if (idx <= 256) return 12.2 + rand() * 1.4;
-        if (idx <= 1024) return 14.0 + rand() * 1.6;
-        return 15.6 + (idx / total) * 2.0;
+        if (idx <= 3) return 7.6 + rand() * 0.5;
+        if (idx <= 16) return 8.6 + rand() * 0.7;
+        if (idx <= 64) return 9.8 + rand() * 0.9;
+        if (idx <= 256) return 11.1 + rand() * 1.1;
+        if (idx <= 1024) return 12.4 + rand() * 1.2;
+        return 13.6 + (idx / total) * 1.3;
       };
 
       for (let i = 0; i < TOTAL_CURSORS; i += 1) {
         const isTitle = i < TITLE_COUNT;
-        const isScript = !isTitle && i < TITLE_COUNT + SCRIPT_COUNT;
-        const role: 0 | 1 | 2 = isTitle ? 0 : isScript ? 1 : 2;
+        const isHallmark = !isTitle && i < TITLE_COUNT + HALLMARK_COUNT;
+        const role: 0 | 1 | 2 = isTitle ? 0 : isHallmark ? 1 : 2;
 
         let tx = cx;
         let ty = cy;
-        let lockSec = 25.0;
+        let lockSec = 18.0;
         let rectIdx = 0;
         let pT = 0;
 
@@ -390,42 +394,44 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           const pt = titlePoints[i % titlePoints.length];
           tx = pt.x;
           ty = pt.y;
-          // Movement IV: Glacial H -> E forge from 24.5s -> 38.8s
-          lockSec = 24.5 + pt.xNorm * 12.8 + rand() * 1.4;
+          // Phase 3A: Forge HOLOFORGE left-to-right across 14.5s -> 24.5s
+          lockSec = 14.5 + pt.xNorm * 8.8 + rand() * 1.1;
         } else if (role === 1) {
-          const si = (i - TITLE_COUNT) % scriptPoints.length;
-          const pt = scriptPoints[si];
+          const si = (i - TITLE_COUNT) % hallmarkPoints.length;
+          const pt = hallmarkPoints[si];
           tx = pt.x;
           ty = pt.y;
-          // Movement V: Sweeping cursive Made by Arnav from 33.5s -> 44.6s
-          lockSec = 33.5 + pt.xNorm * 10.2 + rand() * 0.9;
+          // Phase 3B: Small "by-Arnavvv" below finishes across 22.8s -> 28.8s
+          lockSec = 22.8 + pt.xNorm * 5.2 + rand() * 0.7;
         } else {
-          const ci = i - TITLE_COUNT - SCRIPT_COUNT;
+          const ci = i - TITLE_COUNT - HALLMARK_COUNT;
           rectIdx = ci % scatteredRects.length;
           pT = ci / outerCount + rand() * 0.14;
           const onRect = pointOnRectPerimeter(scatteredRects[rectIdx], pT);
           tx = onRect.x;
           ty = onRect.y;
-          // Movement III: Scattered modules drawn 15.6s -> 24.5s
-          lockSec = 15.6 + rectIdx * 0.9 + rand() * 2.2;
+          // Phase 4: Outer cursors ONLY depart toward surroundings AFTER alphabets finish (`t >= 30.6s`)!
+          lockSec = 30.6 + rectIdx * 0.8 + rand() * 2.2;
         }
 
         const birthSec = makeWaveBirth(i, TOTAL_CURSORS);
         const startTheta = rand() * Math.PI * 2;
-        const startDist = birthSec < 9.0 ? 5 : 22 + rand() * 130;
+        const startDist = birthSec < 8.5 ? 5 : 20 + rand() * 120;
 
         const microScale =
           i === 0
-            ? 0.86
-            : role === 2
-              ? 0.25 + rand() * 0.1
-              : 0.18 + rand() * 0.11;
+            ? 0.85
+            : role === 1
+              ? 0.14 + rand() * 0.06
+              : role === 2
+                ? 0.24 + rand() * 0.1
+                : 0.17 + rand() * 0.1;
 
         particles.push({
           x: i === 0 ? vw * 0.89 : cx + Math.cos(startTheta) * startDist,
           y: i === 0 ? vh * 0.85 : cy + Math.sin(startTheta) * startDist,
-          vx: Math.cos(startTheta) * (65 + rand() * 145),
-          vy: Math.sin(startTheta) * (65 + rand() * 145),
+          vx: Math.cos(startTheta) * (60 + rand() * 140),
+          vy: Math.sin(startTheta) * (60 + rand() * 140),
           tx,
           ty,
           role,
@@ -435,7 +441,7 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           spriteIdx: i === 0 ? 0 : Math.floor(rand() * sprites.length),
           angle: 0,
           orbitPhase: rand() * Math.PI * 2,
-          orbitSpeed: (rand() > 0.5 ? 1 : -1) * (0.28 + rand() * 0.36),
+          orbitSpeed: (rand() > 0.5 ? 1 : -1) * (0.26 + rand() * 0.34),
           rectIdx,
           perimeterT: pT,
         });
@@ -451,26 +457,34 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
         {
           x: cx,
           y: cy,
-          startSec: 7.45,
-          durationSec: 4.0,
-          maxRadius: Math.min(vw, vh) * 0.48,
-          opacity: 0.65,
+          startSec: 7.2,
+          durationSec: 3.8,
+          maxRadius: Math.min(vw, vh) * 0.45,
+          opacity: 0.62,
         },
         {
           x: cx,
           y: cy,
-          startSec: 9.2,
-          durationSec: 4.4,
-          maxRadius: Math.min(vw, vh) * 0.66,
-          opacity: 0.42,
+          startSec: 9.0,
+          durationSec: 4.2,
+          maxRadius: Math.min(vw, vh) * 0.64,
+          opacity: 0.38,
         },
         {
           x: cx,
           y: cy,
-          startSec: 11.4,
-          durationSec: 4.8,
-          maxRadius: Math.min(vw, vh) * 0.84,
-          opacity: 0.26,
+          startSec: 30.4,
+          durationSec: 3.4,
+          maxRadius: Math.min(vw, vh) * 0.86,
+          opacity: 0.44,
+        },
+        {
+          x: cx,
+          y: cy,
+          startSec: 44.4,
+          durationSec: 3.2,
+          maxRadius: Math.min(vw, vh) * 0.96,
+          opacity: 0.36,
         },
       ];
 
@@ -488,10 +502,10 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, vw, vh);
 
-        // Movement I: Persistent hairline pure-white Pioneer trail (`1.8s -> 28.0s`)
-        if (tSec >= 1.8 && tSec < 28.0 && pioneerBreadcrumb.length > 1) {
+        // 1. Pioneer S-curve path line (`1.8s -> 22.0s`)
+        if (tSec >= 1.8 && tSec < 22.0 && pioneerBreadcrumb.length > 1) {
           const pathAlpha =
-            tSec < 18.0 ? 0.38 : Math.max(0, 0.38 * (1 - (tSec - 18.0) / 10.0));
+            tSec < 15.0 ? 0.36 : Math.max(0, 0.36 * (1 - (tSec - 15.0) / 7.0));
           if (pathAlpha > 0.01) {
             ctx.beginPath();
             ctx.moveTo(pioneerBreadcrumb[0].x, pioneerBreadcrumb[0].y);
@@ -504,17 +518,17 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           }
         }
 
-        // Movement III: Monochrome architectural dashed routing lines connecting Center -> Scattered Nodes
-        if (vw >= 768 && tSec >= 14.5) {
-          const webIn = Math.min(1, (tSec - 14.5) / 3.8);
+        // 2. Phase 4 (`t >= 30.3s`): Dashed trace wires shoot outward ONLY AFTER alphabets finish!
+        if (vw >= 768 && tSec >= 30.3) {
+          const webIn = Math.min(1, (tSec - 30.3) / 2.8);
           const webOut = tSec > 48.0 ? Math.max(0, 1 - (tSec - 48.0) / 1.8) : 1;
           const webAlpha = webIn * webOut;
           if (webAlpha > 0.01) {
             ctx.save();
-            ctx.strokeStyle = `rgba(255, 255, 255, ${(webAlpha * 0.14).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(webAlpha * 0.16).toFixed(3)})`;
             ctx.lineWidth = 0.75;
             ctx.setLineDash([3, 7]);
-            ctx.lineDashOffset = -tSec * 14;
+            ctx.lineDashOffset = -tSec * 16;
 
             for (let rIdx = 0; rIdx < scatteredRects.length; rIdx += 1) {
               const r = scatteredRects[rIdx];
@@ -531,7 +545,7 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           }
         }
 
-        // Monochrome optical click ripples
+        // 3. Monochrome optical shockwaves (center burst + 30.4s outward dispatch burst)
         for (let w = 0; w < waves.length; w += 1) {
           const wave = waves[w];
           if (tSec < wave.startSec || tSec > wave.startSec + wave.durationSec)
@@ -548,14 +562,14 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
         }
         ctx.globalAlpha = 1;
 
-        const isReleasing = tSec > 48.4;
+        const isReleasing = tSec > 48.35;
 
-        // Faint monochrome constellation mesh linking wave leaders (`8.2s -> 25.0s`)
-        if (tSec >= 8.2 && tSec <= 25.0) {
+        // 4. Monochrome triangulation constellation threads during cascade (`8.0s -> 22.0s`)
+        if (tSec >= 8.0 && tSec <= 22.0) {
           const linkAlpha =
-            tSec < 12.0
-              ? (tSec - 8.2) / 3.8
-              : Math.max(0, 1 - (tSec - 20.0) / 5.0);
+            tSec < 11.5
+              ? (tSec - 8.0) / 3.5
+              : Math.max(0, 1 - (tSec - 17.5) / 4.5);
           if (linkAlpha > 0.01) {
             ctx.strokeStyle = `rgba(255, 255, 255, ${(linkAlpha * 0.1).toFixed(3)})`;
             ctx.lineWidth = 0.6;
@@ -571,7 +585,7 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           }
         }
 
-        // 3,600 Micro White Cursors + Monochrome Ribbon & Velocity Trails
+        // 5. Update Physics + Motion Lines + Draw 3,600 White Micro-Cursors
         for (let i = 0; i < TOTAL_CURSORS; i += 1) {
           const p = particles[i];
           if (tSec < p.birthSec) continue;
@@ -579,9 +593,8 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           const prevX = p.x;
           const prevY = p.y;
 
-          if (i === 0 && tSec < 7.45) {
-            // Movement I: Glacial 5.3s solo S-curve across pitch black void
-            const u = Math.min(1, Math.max(0, (tSec - 1.8) / 5.35));
+          if (i === 0 && tSec < 7.2) {
+            const u = Math.min(1, Math.max(0, (tSec - 1.8) / 5.2));
             const ease =
               u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
             const pos = samplePioneerCurve(ease, vw, vh);
@@ -595,50 +608,50 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
             const dx = p.x - cx;
             const dy = p.y - cy;
             const dist = Math.max(10, Math.hypot(dx, dy));
-            p.vx += (dx / dist) * 520 * dt;
-            p.vy += (dy / dist) * 520 * dt;
+            p.vx += (dx / dist) * 540 * dt;
+            p.vy += (dy / dist) * 540 * dt;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
           } else if (tSec < p.lockSec) {
-            // Slow gravitational orbital flow carving silvery trajectory paths
+            // Keep waiting outer pointers orbiting quietly near center halo until `t = 30.6s`
             const orbitTheta = p.orbitPhase + tSec * p.orbitSpeed;
             const swirlRadius =
               p.role === 2
-                ? Math.min(vw, vh) * 0.46
-                : Math.min(vw, vh) * (0.14 + (i % 27) * 0.012);
+                ? Math.min(vw, vh) * (0.28 + (i % 15) * 0.012)
+                : Math.min(vw, vh) * (0.14 + (i % 25) * 0.011);
             const goalX = cx + Math.cos(orbitTheta) * swirlRadius;
-            const goalY = cy + Math.sin(orbitTheta) * swirlRadius * 0.56;
-            p.vx += (goalX - p.x) * 1.45 * dt;
-            p.vy += (goalY - p.y) * 1.45 * dt;
-            p.vx *= 0.945;
-            p.vy *= 0.945;
+            const goalY = cy + Math.sin(orbitTheta) * swirlRadius * 0.54;
+            p.vx += (goalX - p.x) * 1.55 * dt;
+            p.vy += (goalY - p.y) * 1.55 * dt;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.angle = Math.atan2(p.vy, p.vx) * 0.2;
           } else if (p.role === 2 && vw >= 768) {
-            // Outer white pointers slowly ride around scattered node hairlines
-            p.perimeterT += dt * 0.035;
+            // Post-30.6s: Fly out & circle smoothly around the scattered surrounding frames
+            p.perimeterT += dt * 0.04;
             const targetPt = pointOnRectPerimeter(
               scatteredRects[p.rectIdx],
               p.perimeterT,
             );
-            p.vx += (targetPt.x - p.x) * 6.5 * dt;
-            p.vy += (targetPt.y - p.y) * 6.5 * dt;
+            p.vx += (targetPt.x - p.x) * 6.8 * dt;
+            p.vy += (targetPt.y - p.y) * 6.8 * dt;
             p.vx *= 0.82;
             p.vy *= 0.82;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.angle *= 0.85;
           } else {
-            // Movements IV & V: Unhurried critically damped lock onto typography pixels
+            // Lock tightly onto HOLOFORGE and compact by-Arnavvv
             const lockElapsed = tSec - p.lockSec;
-            const springStiff = Math.min(18, 3.2 + lockElapsed * 4.5);
-            const microDriftX = Math.sin(tSec * 1.1 + i * 0.7) * 0.55;
-            const microDriftY = Math.cos(tSec * 1.0 + i * 0.9) * 0.55;
+            const springStiff = Math.min(20, 3.6 + lockElapsed * 5.0);
+            const microDriftX = Math.sin(tSec * 1.1 + i * 0.7) * 0.45;
+            const microDriftY = Math.cos(tSec * 1.0 + i * 0.9) * 0.45;
             p.vx += (p.tx + microDriftX - p.x) * springStiff * dt;
             p.vy += (p.ty + microDriftY - p.y) * springStiff * dt;
-            p.vx *= 0.8;
-            p.vy *= 0.8;
+            p.vx *= 0.79;
+            p.vy *= 0.79;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.angle *= 0.84;
@@ -662,12 +675,11 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
 
           const alphaFadeIn = Math.min(1, (tSec - p.birthSec) / 0.55);
           const alphaRelease = isReleasing
-            ? Math.max(0, 1 - (tSec - 48.4) / 1.45)
+            ? Math.max(0, 1 - (tSec - 48.35) / 1.45)
             : 1;
           const alpha = alphaFadeIn * alphaRelease;
           if (alpha <= 0.02) continue;
 
-          // Silver-white multi-point trajectory ribbons on stream leaders
           if (i < RIBBON_TRAIL_COUNT && ribbonFilled[i] > 2) {
             const base = i * TRAIL_POINTS * 2;
             const len = ribbonFilled[i];
@@ -689,7 +701,6 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
               ctx.stroke();
             }
           } else {
-            // Directional pure-white velocity streak behind every flying micro-cursor
             const speed = Math.hypot(p.vx, p.vy);
             if (speed > 35) {
               ctx.beginPath();
@@ -704,8 +715,8 @@ export function CursorSwarmCanvas({ reducedMotion }: CursorSwarmCanvasProps) {
           }
 
           const activeScale =
-            i === 0 && tSec > 8.0
-              ? Math.max(0.28, 0.86 - (tSec - 8.0) * 0.25)
+            i === 0 && tSec > 7.8
+              ? Math.max(0.26, 0.85 - (tSec - 7.8) * 0.25)
               : p.scale;
 
           const sprite = sprites[p.spriteIdx];

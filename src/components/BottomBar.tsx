@@ -46,8 +46,8 @@ export function BottomBar({ interactionMode, pipVisible }: BottomBarProps) {
         </div>
 
         <span className="hidden 2xl:block h-3.5 w-px bg-white/10 shrink-0" />
-        <span className="hidden 2xl:inline-flex items-baseline shrink-0 font-script text-[19px] leading-none tracking-wide text-slate-100">
-          by Arnav
+        <span className="hidden 2xl:inline-flex items-baseline shrink-0 font-serif italic text-[15px] leading-none tracking-wide text-zinc-200">
+          by-Arnavvv
         </span>
       </motion.footer>
     </div>

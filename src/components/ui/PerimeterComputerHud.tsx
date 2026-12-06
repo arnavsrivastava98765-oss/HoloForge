@@ -11,6 +11,7 @@ interface PerimeterComputerHudProps {
 }
 
 const STUDIO_EASE = [0.22, 1, 0.36, 1] as const;
+const UNIFIED_FILL_SEC = 44.5;
 
 const SHADER_CODE_LINES = [
   "float ndotv = dot(normal, view);",
@@ -21,10 +22,10 @@ const SHADER_CODE_LINES = [
 ] as const;
 
 const KERNEL_TASKS = [
-  { label: "void.init()", status: "OK", delayMs: 18500 },
-  { label: "pointers.alloc(3600)", status: "RUN", delayMs: 21500 },
-  { label: 'loft("HOLOFORGE")', status: "SYNC", delayMs: 25200 },
-  { label: 'ink("Made by Arnav")', status: "WAIT", delayMs: 29200 },
+  { label: 'loft("HOLOFORGE")', status: "WIRE", delayMs: 32000 },
+  { label: 'hallmark("by-Arnavvv")', status: "WIRE", delayMs: 34400 },
+  { label: "routes.dispatch(950)", status: "DONE", delayMs: 36800 },
+  { label: "surface.illuminate()", status: "SYNC", delayMs: 39400 },
 ] as const;
 
 const HEX_FRAMES = [
@@ -37,49 +38,63 @@ const EQUALIZER_WEIGHTS = [
   0.38, 0.72, 0.52, 0.88, 0.64, 0.8, 0.44, 0.85, 0.58, 0.7, 0.92, 0.5,
 ] as const;
 
-function TracedBorderFrame({
+/** Unfilled hollow wireframe panel backdrop that ONLY receives surface fill at `t = 44.5s`. */
+function UnifiedPanelSurface({
   delay,
   reduced,
-  stroke = "rgba(255, 255, 255, 0.22)",
 }: {
   delay: number;
   reduced: boolean;
-  stroke?: string;
 }) {
   return (
-    <svg
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      aria-hidden="true"
-    >
-      <motion.rect
-        x="0.5"
-        y="0.5"
-        width="calc(100% - 1px)"
-        height="calc(100% - 1px)"
-        rx="8"
-        ry="8"
-        fill="none"
-        stroke={stroke}
-        strokeWidth="1"
-        initial={{ pathLength: reduced ? 1 : 0, opacity: reduced ? 1 : 0 }}
-        animate={{ pathLength: 1, opacity: 1 }}
+    <>
+      <motion.div
+        data-hud-fill="surface"
+        initial={{ opacity: reduced ? 1 : 0 }}
+        animate={{ opacity: 1 }}
         transition={{
-          duration: 3.2,
-          delay: reduced ? 0 : delay,
+          duration: 1.8,
+          delay: reduced ? 0 : UNIFIED_FILL_SEC,
           ease: STUDIO_EASE,
         }}
+        className="pointer-events-none absolute inset-0 rounded-[8px] bg-[#0a0a0e]/85 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
       />
-    </svg>
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <motion.rect
+          x="0.5"
+          y="0.5"
+          width="calc(100% - 1px)"
+          height="calc(100% - 1px)"
+          rx="8"
+          ry="8"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.24)"
+          strokeWidth="1"
+          initial={{ pathLength: reduced ? 1 : 0, opacity: reduced ? 1 : 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{
+            duration: 2.2,
+            delay: reduced ? 0 : delay,
+            ease: STUDIO_EASE,
+          }}
+        />
+      </svg>
+    </>
   );
 }
 
 function SequentialTypedCode({
   lines,
   baseDelayMs,
+  illuminated,
   reduced,
 }: {
   lines: readonly string[];
   baseDelayMs: number;
+  illuminated: boolean;
   reduced: boolean;
 }) {
   const fullText = lines.join("\n");
@@ -102,7 +117,7 @@ function SequentialTypedCode({
         } else {
           setCharCount(c);
         }
-      }, 68);
+      }, 40);
     }, baseDelayMs);
 
     return () => {
@@ -114,7 +129,7 @@ function SequentialTypedCode({
   const visibleSlice = fullText.slice(0, charCount).split("\n");
 
   return (
-    <div className="space-y-0.5 font-mono text-[9px] xl:text-[9.5px] leading-[14px] text-zinc-300/90">
+    <div className="relative z-10 space-y-0.5 font-mono text-[9px] xl:text-[9.5px] leading-[14px]">
       {lines.map((_, rowIdx) => {
         const lineText = visibleSlice[rowIdx] ?? "";
         const isActiveRow =
@@ -128,9 +143,15 @@ function SequentialTypedCode({
               {String(rowIdx + 1).padStart(2, "0")}
             </span>
             <span className="truncate">
-              <span className="text-zinc-100">{lineText}</span>
+              <span
+                className={`transition-colors duration-1000 ${
+                  illuminated ? "text-white" : "text-zinc-500"
+                }`}
+              >
+                {lineText}
+              </span>
               {(isActiveRow || isLastComplete) && (
-                <span className="studio-cursor-blink ml-0.5 inline-block text-white">
+                <span className="studio-cursor-blink ml-0.5 inline-block text-zinc-300">
                   █
                 </span>
               )}
@@ -146,11 +167,13 @@ function TaskLine({
   label,
   status,
   delayMs,
+  illuminated,
   reduced,
 }: {
   label: string;
   status: string;
   delayMs: number;
+  illuminated: boolean;
   reduced: boolean;
 }) {
   const [count, setCount] = useState(reduced ? label.length : 0);
@@ -175,7 +198,7 @@ function TaskLine({
         } else {
           setCount(idx);
         }
-      }, 62);
+      }, 38);
     }, delayMs);
 
     return () => {
@@ -191,15 +214,23 @@ function TaskLine({
   const done = count >= label.length;
 
   return (
-    <div className="flex items-center justify-between gap-2 font-mono text-[9px] leading-[14px]">
-      <span className="truncate text-zinc-300">
-        <span className="mr-1 text-zinc-500">&gt;</span>
+    <div className="relative z-10 flex items-center justify-between gap-2 font-mono text-[9px] leading-[14px]">
+      <span
+        className={`truncate transition-colors duration-1000 ${
+          illuminated ? "text-zinc-100" : "text-zinc-500"
+        }`}
+      >
+        <span className="mr-1 text-zinc-600">&gt;</span>
         {label.slice(0, count)}
-        {!done && <span className="studio-cursor-blink ml-0.5 text-white">█</span>}
+        {!done && <span className="studio-cursor-blink ml-0.5 text-zinc-300">█</span>}
       </span>
       <span
-        className={`shrink-0 text-[8px] tracking-widest transition-opacity duration-300 ${
-          done ? "text-white opacity-90" : "opacity-0"
+        className={`shrink-0 text-[8px] tracking-widest transition-all duration-700 ${
+          done
+            ? illuminated
+              ? "text-white opacity-100"
+              : "text-zinc-500 opacity-85"
+            : "opacity-0"
         }`}
       >
         [{status}]
@@ -209,7 +240,9 @@ function TaskLine({
 }
 
 /**
- * Pure monochrome black-white-silver scattered engineering panels (zero AI colors).
+ * Pure monochrome scattered engineering modules:
+ * 30.5s - 44.5s: Traced as hollow unfilled wireframes & skeleton outlines.
+ * 44.5s+: Everything (letters + surrounds) fills cleanly with crisp alabaster/graphite light at once.
  */
 export function PerimeterComputerHud({
   vw,
@@ -224,7 +257,7 @@ export function PerimeterComputerHud({
     if (reducedMotion) return;
     const iv = window.setInterval(() => {
       setHexTick((v) => (v + 1) % HEX_FRAMES.length);
-    }, 450);
+    }, 420);
     return () => window.clearInterval(iv);
   }, [reducedMotion]);
 
@@ -234,6 +267,7 @@ export function PerimeterComputerHud({
 
   const rects = getScatteredSurroundingRects(vw, vh);
   const clampedSec = Math.min(50, Math.floor(elapsedSec));
+  const illuminated = reducedMotion || elapsedSec >= UNIFIED_FILL_SEC;
 
   return (
     <div
@@ -244,15 +278,21 @@ export function PerimeterComputerHud({
       <motion.div
         initial={{ opacity: reducedMotion ? 1 : 0, scaleX: reducedMotion ? 1 : 0.3 }}
         animate={{ opacity: 0.72, scaleX: 1 }}
-        transition={{ duration: 2.4, delay: reducedMotion ? 0 : 14.5, ease: STUDIO_EASE }}
-        className="absolute top-2.5 inset-x-6 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8.5px] uppercase tracking-[0.26em] text-zinc-500"
+        transition={{ duration: 2.0, delay: reducedMotion ? 0 : 30.6, ease: STUDIO_EASE }}
+        className={`absolute top-2.5 inset-x-6 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8.5px] uppercase tracking-[0.26em] transition-colors duration-1000 ${
+          illuminated ? "text-zinc-300" : "text-zinc-600"
+        }`}
       >
         <span className="flex items-center gap-1.5">
-          <span className="h-1 w-1 rounded-full bg-white" />
+          <span
+            className={`h-1 w-1 rounded-full transition-colors duration-1000 ${
+              illuminated ? "bg-white" : "bg-zinc-500"
+            }`}
+          />
           ATELIER // 3600 MICRO-CURSORS · MONOCHROME
         </span>
-        <span className="hidden lg:inline text-zinc-400">AUTHOR // ARNAV</span>
-        <span className="tabular-nums text-zinc-300">
+        <span className="hidden lg:inline">BY-ARNAVVV</span>
+        <span className="tabular-nums">
           00:{String(clampedSec).padStart(2, "0")} / 00:50 · {progressPct}%
         </span>
       </motion.div>
@@ -260,35 +300,42 @@ export function PerimeterComputerHud({
       <motion.div
         initial={{ opacity: reducedMotion ? 1 : 0, scaleX: reducedMotion ? 1 : 0.3 }}
         animate={{ opacity: 0.68, scaleX: 1 }}
-        transition={{ duration: 2.4, delay: reducedMotion ? 0 : 15.0, ease: STUDIO_EASE }}
-        className="absolute bottom-2.5 inset-x-6 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8.5px] uppercase tracking-[0.24em] text-zinc-500"
+        transition={{ duration: 2.0, delay: reducedMotion ? 0 : 30.9, ease: STUDIO_EASE }}
+        className={`absolute bottom-2.5 inset-x-6 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8.5px] uppercase tracking-[0.24em] transition-colors duration-1000 ${
+          illuminated ? "text-zinc-300" : "text-zinc-600"
+        }`}
       >
-        <span>SYNE + GREAT VIBES CURSIVE ARCHITECTURE</span>
-        <span className="text-zinc-400">CLICK OR ESC TO ENTER</span>
+        <span>SYNE + INSTRUMENT SERIF MONOCHROME</span>
+        <span>CLICK OR ESC TO ENTER</span>
       </motion.div>
 
-      {/* Node 0: Staggered Upper-Left Monochrome Shader Code Editor */}
+      {/* Node 0: Staggered Upper-Left Monochrome Shader Code Editor (Wireframe -> Fill at 44.5s) */}
       <motion.div
         data-hud-node="0"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.8, delay: reducedMotion ? 0 : 15.5 }}
+        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 31.1 }}
         style={{
           left: rects[0].x,
           top: rects[0].y,
           width: rects[0].w,
           height: rects[0].h,
         }}
-        className="absolute rounded-[8px] bg-[#060608]/82 px-3 py-2 backdrop-blur-md"
+        className="absolute rounded-[8px] px-3 py-2"
       >
-        <TracedBorderFrame delay={15.5} reduced={reducedMotion} />
-        <div className="mb-1 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-400">
-          <span className="text-zinc-100">SHADER // SOURCE</span>
+        <UnifiedPanelSurface delay={31.1} reduced={reducedMotion} />
+        <div
+          className={`relative z-10 mb-1 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-500"
+          }`}
+        >
+          <span>SHADER // SOURCE</span>
           <span>60HZ</span>
         </div>
         <SequentialTypedCode
           lines={SHADER_CODE_LINES}
-          baseDelayMs={16500}
+          baseDelayMs={31800}
+          illuminated={illuminated}
           reduced={reducedMotion}
         />
       </motion.div>
@@ -298,75 +345,95 @@ export function PerimeterComputerHud({
         data-hud-node="1"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.6, delay: reducedMotion ? 0 : 16.8 }}
+        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 31.6 }}
         style={{
           left: rects[1].x,
           top: rects[1].y,
           width: rects[1].w,
           height: rects[1].h,
         }}
-        className="absolute flex flex-col justify-between rounded-[8px] bg-[#060608]/82 px-3 py-2 backdrop-blur-md"
+        className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2"
       >
-        <TracedBorderFrame
-          delay={16.8}
-          reduced={reducedMotion}
-          stroke="rgba(255, 255, 255, 0.16)"
-        />
-        <div className="flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-400">
-          <span className="text-zinc-100">COMPUTE // NODES</span>
+        <UnifiedPanelSurface delay={31.6} reduced={reducedMotion} />
+        <div
+          className={`relative z-10 flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+            illuminated ? "text-zinc-100" : "text-zinc-500"
+          }`}
+        >
+          <span>COMPUTE // NODES</span>
           <span>16/16</span>
         </div>
-        <div className="flex items-center justify-between font-mono text-[9px] text-zinc-300 tabular-nums">
+        <div
+          className={`relative z-10 flex items-center justify-between font-mono text-[9px] tabular-nums transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-500"
+          }`}
+        >
           <span>32,256 TRIS</span>
-          <span className="text-white">READY</span>
+          <span>READY</span>
         </div>
       </motion.div>
 
-      {/* Node 2: Mid-Left Monochrome Swarm & Aero Readout */}
+      {/* Node 2: Mid-Left Swarm & Aero Readout */}
       <motion.div
         data-hud-node="2"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.6, delay: reducedMotion ? 0 : 17.6 }}
+        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 32.1 }}
         style={{
           left: rects[2].x,
           top: rects[2].y,
           width: rects[2].w,
           height: rects[2].h,
         }}
-        className="absolute flex flex-col justify-between rounded-[8px] bg-[#060608]/82 px-2.5 py-2 backdrop-blur-md"
+        className="absolute flex flex-col justify-between rounded-[8px] px-2.5 py-2"
       >
-        <TracedBorderFrame delay={17.6} reduced={reducedMotion} />
-        <div className="border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-200">
+        <UnifiedPanelSurface delay={32.1} reduced={reducedMotion} />
+        <div
+          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.18em] transition-colors duration-1000 ${
+            illuminated ? "text-zinc-200" : "text-zinc-500"
+          }`}
+        >
           SWARM // TRAILS
         </div>
-        <div className="font-mono text-[13px] font-semibold text-white tabular-nums">
+        <div
+          className={`relative z-10 font-mono text-[13px] font-semibold tabular-nums transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-500"
+          }`}
+        >
           3,600 PTRS
         </div>
-        <div className="font-mono text-[8px] text-zinc-400 tabular-nums">
+        <div
+          className={`relative z-10 font-mono text-[8px] tabular-nums transition-colors duration-1000 ${
+            illuminated ? "text-zinc-300" : "text-zinc-600"
+          }`}
+        >
           Cd 0.497 · L/D 3.89
         </div>
       </motion.div>
 
-      {/* Node 3: Mid-Right Slender Vertical Monochrome Spectrum */}
+      {/* Node 3: Mid-Right Slender Vertical Spectrum (Hollow wireframe bars -> Filled white bars at 44.5s) */}
       <motion.div
         data-hud-node="3"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.8, delay: reducedMotion ? 0 : 18.2 }}
+        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 32.6 }}
         style={{
           left: rects[3].x,
           top: rects[3].y,
           width: rects[3].w,
           height: rects[3].h,
         }}
-        className="absolute flex flex-col justify-between rounded-[8px] bg-[#060608]/82 px-3 py-2.5 backdrop-blur-md"
+        className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2.5"
       >
-        <TracedBorderFrame delay={18.2} reduced={reducedMotion} />
-        <div className="border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-200">
+        <UnifiedPanelSurface delay={32.6} reduced={reducedMotion} />
+        <div
+          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-500"
+          }`}
+        >
           SPECTRUM // HZ
         </div>
-        <div className="flex flex-1 items-end justify-between gap-1 py-2">
+        <div className="relative z-10 flex flex-1 items-end justify-between gap-1 py-2">
           {EQUALIZER_WEIGHTS.map((weight, idx) => (
             <div key={idx} className="flex h-full flex-1 flex-col justify-end">
               <motion.div
@@ -386,19 +453,27 @@ export function PerimeterComputerHud({
                 }
                 transition={{
                   repeat: reducedMotion ? 0 : Infinity,
-                  duration: 2.8 + (idx % 4) * 0.4,
-                  delay: reducedMotion ? 0 : 18.4 + idx * 0.08,
+                  duration: 2.5 + (idx % 4) * 0.35,
+                  delay: reducedMotion ? 0 : 32.8 + idx * 0.06,
                   ease: "easeInOut",
                 }}
                 style={{ transformOrigin: "bottom" }}
-                className="h-full w-full rounded-t-[1.5px] bg-gradient-to-t from-zinc-700/60 via-zinc-300/80 to-white"
+                className={`relative h-full w-full rounded-t-[1.5px] border border-white/25 transition-all duration-1000 ${
+                  illuminated
+                    ? "bg-gradient-to-t from-zinc-600/80 via-zinc-200/90 to-white border-white/60"
+                    : "bg-transparent"
+                }`}
               />
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] text-zinc-400 tabular-nums">
+        <div
+          className={`relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] tabular-nums transition-colors duration-1000 ${
+            illuminated ? "text-zinc-200" : "text-zinc-600"
+          }`}
+        >
           <span>FLOW</span>
-          <span className="text-white">LOCKED</span>
+          <span>{illuminated ? "ILLUMINATED" : "WIREFRAME"}</span>
         </div>
       </motion.div>
 
@@ -407,30 +482,31 @@ export function PerimeterComputerHud({
         data-hud-node="4"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.8, delay: reducedMotion ? 0 : 18.4 }}
+        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 32.0 }}
         style={{
           left: rects[4].x,
           top: rects[4].y,
           width: rects[4].w,
           height: rects[4].h,
         }}
-        className="absolute flex flex-col justify-between rounded-[8px] bg-[#060608]/82 px-3 py-2 backdrop-blur-md"
+        className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2"
       >
-        <TracedBorderFrame
-          delay={18.4}
-          reduced={reducedMotion}
-          stroke="rgba(255, 255, 255, 0.2)"
-        />
-        <div className="border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-200">
+        <UnifiedPanelSurface delay={32.0} reduced={reducedMotion} />
+        <div
+          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-500"
+          }`}
+        >
           KERNEL // PIPELINE
         </div>
-        <div className="space-y-0.5 py-1">
+        <div className="relative z-10 space-y-0.5 py-1">
           {KERNEL_TASKS.map((t) => (
             <TaskLine
               key={t.label}
               label={t.label}
               status={t.status}
               delayMs={t.delayMs}
+              illuminated={illuminated}
               reduced={reducedMotion}
             />
           ))}
@@ -442,53 +518,64 @@ export function PerimeterComputerHud({
         data-hud-node="5"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.6, delay: reducedMotion ? 0 : 20.2 }}
+        transition={{ duration: 1.3, delay: reducedMotion ? 0 : 33.4 }}
         style={{
           left: rects[5].x,
           top: rects[5].y,
           width: rects[5].w,
           height: rects[5].h,
         }}
-        className="absolute flex items-center justify-between rounded-[8px] bg-[#060608]/82 px-3 backdrop-blur-md font-mono text-[8.5px] tracking-widest text-zinc-400 tabular-nums"
+        className="absolute flex items-center justify-between rounded-[8px] px-3 font-mono text-[8.5px] tracking-widest tabular-nums"
       >
-        <TracedBorderFrame
-          delay={20.2}
-          reduced={reducedMotion}
-          stroke="rgba(255, 255, 255, 0.16)"
-        />
+        <UnifiedPanelSurface delay={33.4} reduced={reducedMotion} />
         {HEX_FRAMES[hexTick].map((cell, i) => (
-          <span key={i} className={i === 1 ? "text-white" : undefined}>
+          <span
+            key={i}
+            className={`relative z-10 transition-colors duration-1000 ${
+              illuminated
+                ? i === 1
+                  ? "text-white"
+                  : "text-zinc-300"
+                : "text-zinc-500"
+            }`}
+          >
             {cell}
           </span>
         ))}
-        <span className="text-zinc-200">OK</span>
+        <span
+          className={`relative z-10 transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-600"
+          }`}
+        >
+          OK
+        </span>
       </motion.div>
 
-      {/* Node 6: Lower-Right Azimuth Compass & White Vector Airfoil Plotter */}
+      {/* Node 6: Lower-Right Azimuth Compass & Airfoil Curve (Unfilled stroke until 44.5s) */}
       <motion.div
         data-hud-node="6"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.8, delay: reducedMotion ? 0 : 19.6 }}
+        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 33.0 }}
         style={{
           left: rects[6].x,
           top: rects[6].y,
           width: rects[6].w,
           height: rects[6].h,
         }}
-        className="absolute flex flex-col justify-between rounded-[8px] bg-[#060608]/82 px-3 py-2 backdrop-blur-md"
+        className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2"
       >
-        <TracedBorderFrame
-          delay={19.6}
-          reduced={reducedMotion}
-          stroke="rgba(255, 255, 255, 0.2)"
-        />
-        <div className="flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-400">
-          <span className="text-zinc-100">AERO // NACA_2412</span>
-          <span className="tabular-nums text-white">+3.0°</span>
+        <UnifiedPanelSurface delay={33.0} reduced={reducedMotion} />
+        <div
+          className={`relative z-10 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+            illuminated ? "text-white" : "text-zinc-500"
+          }`}
+        >
+          <span>AERO // NACA_2412</span>
+          <span className="tabular-nums">+3.0°</span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 py-1">
+        <div className="relative z-10 flex items-center justify-between gap-2 py-1">
           <motion.svg
             viewBox="0 0 64 64"
             className="h-12 w-12 shrink-0"
@@ -509,39 +596,74 @@ export function PerimeterComputerHud({
               cy="32"
               r="14"
               fill="none"
-              stroke="rgba(255,255,255,0.4)"
+              stroke={illuminated ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.25)"}
               strokeWidth="0.9"
             />
-            <line x1="32" y1="4" x2="32" y2="14" stroke="#ffffff" strokeWidth="1.1" />
-            <line x1="32" y1="50" x2="32" y2="60" stroke="#ffffff" strokeWidth="1.1" />
+            <line
+              x1="32"
+              y1="4"
+              x2="32"
+              y2="14"
+              stroke={illuminated ? "#ffffff" : "rgba(255,255,255,0.45)"}
+              strokeWidth="1.1"
+            />
+            <line
+              x1="32"
+              y1="50"
+              x2="32"
+              y2="60"
+              stroke={illuminated ? "#ffffff" : "rgba(255,255,255,0.45)"}
+              strokeWidth="1.1"
+            />
           </motion.svg>
 
           <svg viewBox="0 0 160 54" className="h-12 flex-1">
+            {/* Airfoil contour remains transparent fill until t = 44.5s */}
             <motion.path
               d="M 10 34 C 34 8, 86 10, 150 32 C 98 42, 42 42, 10 34 Z"
-              fill="rgba(255, 255, 255, 0.05)"
-              stroke="#ffffff"
-              strokeWidth="1.25"
-              initial={{ pathLength: reducedMotion ? 1 : 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 6.5, delay: reducedMotion ? 0 : 21.0, ease: STUDIO_EASE }}
+              stroke={illuminated ? "#ffffff" : "rgba(255,255,255,0.42)"}
+              strokeWidth="1.2"
+              initial={{
+                pathLength: reducedMotion ? 1 : 0,
+                fill: reducedMotion ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0)",
+              }}
+              animate={{
+                pathLength: 1,
+                fill: illuminated ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0)",
+              }}
+              transition={{
+                pathLength: {
+                  duration: 5.8,
+                  delay: reducedMotion ? 0 : 33.8,
+                  ease: STUDIO_EASE,
+                },
+                fill: { duration: 1.4, ease: STUDIO_EASE },
+              }}
             />
             <motion.path
               d="M 4 33 Q 78 24 156 32"
               fill="none"
-              stroke="rgba(255, 255, 255, 0.36)"
+              stroke={illuminated ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.22)"}
               strokeWidth="0.85"
               strokeDasharray="3 3"
               initial={{ pathLength: reducedMotion ? 1 : 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 5.5, delay: reducedMotion ? 0 : 22.8, ease: STUDIO_EASE }}
+              transition={{
+                duration: 5.0,
+                delay: reducedMotion ? 0 : 35.4,
+                ease: STUDIO_EASE,
+              }}
             />
           </svg>
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] text-zinc-400 tabular-nums">
+        <div
+          className={`relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] tabular-nums transition-colors duration-1000 ${
+            illuminated ? "text-zinc-200" : "text-zinc-600"
+          }`}
+        >
           <span>WIND TUNNEL</span>
-          <span className="text-white">CALIBRATED</span>
+          <span>{illuminated ? "CALIBRATED" : "PLOTTING"}</span>
         </div>
       </motion.div>
     </div>
