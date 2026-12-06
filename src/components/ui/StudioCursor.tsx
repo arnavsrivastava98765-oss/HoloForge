@@ -199,8 +199,8 @@ export function StudioCursor({
       const accent = introRef.current
         ? "rgba(255, 255, 255, 0.72)"
         : isOrbit
-          ? "rgba(129, 140, 248, 0.65)"
-          : "rgba(56, 189, 248, 0.72)";
+          ? "rgba(185, 59, 82, 0.78)"
+          : "rgba(226, 163, 150, 0.8)";
       setRipples((prev) => [
         ...prev.slice(-(MAX_RIPPLES - 1)),
         { id, x: e.clientX, y: e.clientY, accent },
@@ -276,23 +276,23 @@ export function StudioCursor({
               ? "h-7 w-7 border border-white bg-white/10"
               : "h-6 w-6 border border-white/60"
             : pressMode === "orbit"
-              ? "h-8 w-8 border border-indigo-400/80 bg-indigo-400/10 shadow-[0_0_18px_rgba(129,140,248,0.35)]"
+              ? "h-8 w-8 border border-dashed border-[#e56e83]/85 bg-[#b93b52]/14 shadow-[0_0_16px_rgba(185,59,82,0.3)]"
               : pressMode === "sculpt"
-                ? "h-8 w-8 border border-sky-300 bg-sky-400/12 shadow-[0_0_22px_rgba(56,189,248,0.45)]"
+                ? "h-8 w-8 border border-[#f0c8bf] bg-[#e2a396]/14 shadow-[0_0_20px_rgba(226,163,150,0.38)]"
                 : isInteractive
-                  ? "h-7 w-7 border border-sky-300/85 bg-sky-300/[0.06]"
+                  ? "h-7 w-7 border border-[#e2a396]/85 bg-[#e2a396]/[0.08]"
                   : isViewport
-                    ? "h-7 w-7 border border-sky-300/60"
+                    ? "h-7 w-7 border border-[#e2a396]/65"
                     : "h-6 w-6 border border-white/35"
         }`}
       >
         {/* Precision CAD Corner Ticks over 3D Canvas */}
         {isViewport && (
           <>
-            <span className="absolute -top-1 h-1.5 w-[1px] bg-sky-300/80" />
-            <span className="absolute -bottom-1 h-1.5 w-[1px] bg-sky-300/80" />
-            <span className="absolute -left-1 h-[1px] w-1.5 bg-sky-300/80" />
-            <span className="absolute -right-1 h-[1px] w-1.5 bg-sky-300/80" />
+            <span className="absolute -top-1 h-1.5 w-[1px] bg-[#e2a396]/85" />
+            <span className="absolute -bottom-1 h-1.5 w-[1px] bg-[#e2a396]/85" />
+            <span className="absolute -left-1 h-[1px] w-1.5 bg-[#e2a396]/85" />
+            <span className="absolute -right-1 h-[1px] w-1.5 bg-[#e2a396]/85" />
           </>
         )}
       </motion.div>
@@ -313,8 +313,8 @@ export function StudioCursor({
             introActive
               ? "bg-white shadow-[0_0_6px_rgba(255,255,255,0.65)]"
               : pressMode === "orbit"
-                ? "bg-indigo-300 shadow-[0_0_8px_#818cf8]"
-                : "bg-sky-200 shadow-[0_0_8px_#38bdf8]"
+                ? "bg-[#e56e83] shadow-[0_0_8px_#b93b52]"
+                : "bg-[#f0c8bf] shadow-[0_0_8px_#e2a396]"
           }`}
         />
 
@@ -322,20 +322,20 @@ export function StudioCursor({
           className={`absolute left-4 top-3.5 flex items-center gap-1 rounded-md border px-1.5 py-[2px] backdrop-blur-md transition-opacity duration-150 ${
             introActive
               ? "border-white/15 bg-black/80"
-              : "border-white/10 bg-[#050810]/85"
+              : "border-[#e2a396]/25 bg-black/85"
           } ${showTag ? "opacity-100" : "opacity-0"}`}
         >
           <span
             ref={coordRef}
             className={`whitespace-nowrap font-mono text-[9px] tracking-tight tabular-nums ${
-              introActive ? "text-zinc-200" : "text-sky-200/90"
+              introActive ? "text-zinc-200" : "text-[#f0c8bf]"
             }`}
           >
             ray::READY
           </span>
           <span
             className={`studio-cursor-blink font-mono text-[9px] ${
-              introActive ? "text-white" : "text-sky-300"
+              introActive ? "text-white" : "text-[#e2a396]"
             }`}
           >
             ▌

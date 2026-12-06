@@ -45,11 +45,11 @@ export function TelemetryWing({
     >
       <SpotlightPanel className="max-h-[calc(100vh-286px)] overflow-y-auto stark-scroll rounded-[20px] p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-1.5 font-display text-xs font-semibold tracking-tight text-white">
-            <Activity className="h-3.5 w-3.5 text-sky-300" />
+          <h2 className="flex items-center gap-1.5 font-display text-xs font-semibold tracking-tight text-[#ede4e6]">
+            <Activity className="h-3.5 w-3.5 text-[#e2a396]" />
             <span>Aero Telemetry</span>
           </h2>
-          <span className="rounded-md border border-sky-300/25 bg-sky-400/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-sky-200">
+          <span className="rounded-md border border-[#e2a396]/25 bg-[#b93b52]/14 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-[#f0c8bf]">
             <KineticDecode text={presetMeta.code} />
           </span>
         </div>
@@ -58,18 +58,18 @@ export function TelemetryWing({
         <div className="space-y-2.5 border-t border-white/[0.08] pt-2.5">
           <div className="flex items-end justify-between">
             <div>
-              <div className="font-sans text-[11px] font-medium text-slate-400">
+              <div className="font-sans text-[11px] font-medium text-[#9c8489]">
                 Drag Coeff (Cd)
               </div>
-              <div className="font-display text-[30px] leading-none font-bold tracking-tight text-white tabular-nums mt-0.5">
+              <div className="font-display text-[30px] leading-none font-bold tracking-tight text-[#f8eff1] tabular-nums mt-0.5">
                 {formatCompact(metrics.dragCoefficient, 3)}
               </div>
             </div>
             <div className="text-right">
-              <div className="font-sans text-[11px] font-medium text-slate-400">
+              <div className="font-sans text-[11px] font-medium text-[#9c8489]">
                 L/D Ratio
               </div>
-              <div className="font-display text-lg leading-tight font-semibold text-emerald-300 tabular-nums mt-0.5">
+              <div className="font-display text-lg leading-tight font-semibold text-[#90b8a3] tabular-nums mt-0.5">
                 {formatCompact(metrics.liftToDragRatio, 2)}
               </div>
             </div>
@@ -101,22 +101,22 @@ export function TelemetryWing({
         {/* CAD Geometry Specs */}
         <div className="space-y-1.5 border-t border-white/[0.08] pt-2.5 text-[11px] tabular-nums">
           <div className="flex items-center justify-between">
-            <span className="font-sans text-slate-400">Dimensions</span>
-            <span className="font-mono font-medium text-slate-100">
+            <span className="font-sans text-[#9c8489]">Dimensions</span>
+            <span className="font-mono font-medium text-[#ede4e6]">
               {Math.round(metrics.boundsMm.width)}×
               {Math.round(metrics.boundsMm.height)}×
               {Math.round(metrics.boundsMm.depth)} mm
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-sans text-slate-400">Triangles</span>
-            <span className="font-mono font-medium text-sky-200">
+            <span className="font-sans text-[#9c8489]">Triangles</span>
+            <span className="font-mono font-medium text-[#f0c8bf]">
               {metrics.triangleCount.toLocaleString()}
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-sans text-slate-400">Surface Probe</span>
-            <span className="font-mono text-slate-200">
+            <span className="font-sans text-[#9c8489]">Surface Probe</span>
+            <span className="font-mono text-[#c7b3b7]">
               {brushHit
                 ? `${brushHit.point.x.toFixed(2)}, ${brushHit.point.y.toFixed(2)}`
                 : "Hover Mesh"}
@@ -134,16 +134,16 @@ export function TelemetryWing({
               className="overflow-hidden"
             >
               <div className="border-t border-white/[0.08] pt-2.5 space-y-1.5">
-                <div className="flex justify-between font-sans text-[10px] font-medium text-slate-400">
+                <div className="flex justify-between font-sans text-[10px] font-medium text-[#9c8489]">
                   <span>Wake</span>
                   <span>Laminar</span>
                   <span>Stagnation</span>
                 </div>
                 <div
-                  className="h-1.5 w-full rounded-full shadow-[0_0_12px_rgba(56,189,248,0.2)]"
+                  className="h-1.5 w-full rounded-full shadow-[0_0_12px_rgba(226,163,150,0.16)]"
                   style={{
                     background:
-                      "linear-gradient(90deg, #522ec7 0%, #00f0ff 36%, #38ffC7 52%, #ffd138 68%, #ff751a 84%, #ff3159 100%)",
+                      "linear-gradient(90deg, #181013 0%, #5e454b 28%, #e2a396 54%, #b93b52 78%, #e11d48 100%)",
                   }}
                 />
               </div>
@@ -157,11 +157,11 @@ export function TelemetryWing({
 
 function MetricTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl px-2.5 py-2 studio-subpanel transition-colors hover:border-sky-300/25">
-      <div className="truncate font-sans text-[10px] font-medium text-slate-400">
+    <div className="rounded-xl px-2.5 py-2 studio-subpanel transition-colors hover:border-[#e2a396]/35">
+      <div className="truncate font-sans text-[10px] font-medium text-[#9c8489]">
         {label}
       </div>
-      <div className="mt-0.5 truncate font-mono text-xs font-semibold text-white tabular-nums">
+      <div className="mt-0.5 truncate font-mono text-xs font-semibold text-[#f8eff1] tabular-nums">
         {value}
       </div>
     </div>

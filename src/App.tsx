@@ -18,10 +18,15 @@ export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [introRunId, setIntroRunId] = useState(0);
 
-  const handleIntroComplete = useCallback((): void => {
-    setShowIntro(false);
-    actions.replayIntro();
-  }, [actions]);
+  const handleIntroComplete = useCallback(
+    (skipped = false): void => {
+      setShowIntro(false);
+      if (!skipped) {
+        actions.replayIntro();
+      }
+    },
+    [actions],
+  );
 
   const handleReplayIntro = useCallback((): void => {
     setIntroRunId((n) => n + 1);
@@ -34,7 +39,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative h-screen w-screen overflow-hidden bg-[#030509] text-slate-100 select-none">
+      <main className="relative h-screen w-screen overflow-hidden bg-black text-[#ede4e6] select-none">
         {/* Global Precision Physics Cursor active across both Screen 1 and Screen 2 */}
         <StudioCursor
           activeTool={state.brush.tool}
@@ -43,12 +48,12 @@ export function App() {
           introActive={showIntro}
         />
 
-        {/* Multi-layered Velvet Obsidian Studio Atmospheric Backdrop */}
+        {/* Multi-layered Pitch-Black Obsidian Studio Atmospheric Backdrop */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 68% 58% at 50% 44%, rgba(56, 189, 248, 0.11) 0%, rgba(12, 18, 32, 0.42) 48%, #030509 100%)",
+              "radial-gradient(ellipse 64% 54% at 50% 45%, rgba(226, 163, 150, 0.048) 0%, rgba(28, 12, 16, 0.32) 46%, #000000 100%)",
           }}
         />
         <div className="pointer-events-none absolute inset-0 studio-dot-matrix" />
@@ -101,10 +106,10 @@ export function App() {
             {/* Subtle Hero Specimen Caption when Toast is idle */}
             {!state.toast && !(voiceListening && state.voiceTranscript) && (
               <div className="pointer-events-none fixed top-[74px] inset-x-0 z-10 hidden md:flex flex-col items-center text-center studio-card-enter">
-                <span className="font-mono text-[9px] uppercase tracking-[0.28em] text-slate-500">
+                <span className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#9c8489]">
                   {presetMeta.code} // Aerodynamic Specimen
                 </span>
-                <h1 className="mt-0.5 font-display text-sm font-medium tracking-tight text-slate-200/85">
+                <h1 className="mt-0.5 font-display text-sm font-medium tracking-tight text-[#ede4e6]/90">
                   {presetMeta.name}
                 </h1>
               </div>
@@ -130,7 +135,7 @@ export function App() {
               title="HoloForge by-Arnavvv — Click to replay opening showcase"
               className="pointer-events-auto fixed bottom-3 left-3 z-20 hidden lg:inline-flex items-baseline rounded-xl px-3 py-1 studio-glass transition hover:border-white/30 studio-card-enter"
             >
-              <span className="font-serif italic text-[17px] leading-none tracking-wide text-zinc-100">
+              <span className="font-serif italic text-[17px] leading-none tracking-wide text-[#e2a396]">
                 by-Arnavvv
               </span>
             </button>

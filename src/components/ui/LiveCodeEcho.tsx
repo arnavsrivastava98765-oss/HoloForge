@@ -152,11 +152,11 @@ export function LiveCodeEcho({
           transition={{ duration: 0.18, ease: STUDIO_EASE }}
           className="pointer-events-none fixed top-[118px] inset-x-0 z-10 hidden md:flex justify-center px-4"
         >
-          <div className="flex items-center gap-2 rounded-lg border border-sky-300/20 bg-[#050912]/72 px-2.5 py-1 backdrop-blur-md shadow-[0_10px_28px_-12px_rgba(0,0,0,0.8)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-sky-400/90 shadow-[0_0_6px_#38bdf8]" />
-            <code className="font-mono text-[10px] tracking-tight text-sky-100/90 tabular-nums">
+          <div className="flex items-center gap-2 rounded-lg border border-[#e2a396]/25 bg-black/80 px-2.5 py-1 backdrop-blur-md shadow-[0_10px_28px_-12px_rgba(0,0,0,0.9)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#e2a396] shadow-[0_0_6px_#e2a396]" />
+            <code className="font-mono text-[10px] tracking-tight text-[#f0c8bf] tabular-nums">
               {command.slice(0, typedLen)}
-              <span className="studio-cursor-blink ml-0.5 text-sky-300">▌</span>
+              <span className="studio-cursor-blink ml-0.5 text-[#e2a396]">▌</span>
             </code>
           </div>
         </motion.div>

@@ -12,7 +12,7 @@ export function DragSparkline({ values }: DragSparklineProps) {
 
   if (values.length === 0) {
     return (
-      <div className="flex h-[52px] items-center justify-center rounded-xl border border-white/[0.06] bg-black/40 font-sans text-[11px] text-slate-500">
+      <div className="flex h-[52px] items-center justify-center rounded-xl border border-white/[0.06] bg-black/60 font-sans text-[11px] text-[#7d676b]">
         Awaiting flow telemetry
       </div>
     );
@@ -49,18 +49,18 @@ export function DragSparkline({ values }: DragSparklineProps) {
     <div className="space-y-1.5">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-[52px] w-full overflow-visible rounded-xl border border-white/[0.08] bg-black/45"
+        className="h-[52px] w-full overflow-visible rounded-xl border border-white/[0.08] bg-black/60"
         role="img"
         aria-label="Drag Coefficient History Sparkline"
       >
         <defs>
           <linearGradient id="cdStudioFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.01" />
+            <stop offset="0%" stopColor="#e2a396" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#b93b52" stopOpacity="0.02" />
           </linearGradient>
           <linearGradient id="cdStroke" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#0284c7" />
-            <stop offset="100%" stopColor="#7dd3fc" />
+            <stop offset="0%" stopColor="#b93b52" />
+            <stop offset="100%" stopColor="#f0c8bf" />
           </linearGradient>
         </defs>
 
@@ -69,7 +69,7 @@ export function DragSparkline({ values }: DragSparklineProps) {
           y1={height / 2}
           x2={width - padding}
           y2={height / 2}
-          stroke="rgba(255, 255, 255, 0.08)"
+          stroke="rgba(226, 163, 150, 0.12)"
           strokeDasharray="2 4"
         />
 
@@ -88,7 +88,7 @@ export function DragSparkline({ values }: DragSparklineProps) {
             cy={last.y}
             r="6.5"
             fill="none"
-            stroke="#38bdf8"
+            stroke="rgba(226, 163, 150, 0.72)"
             strokeWidth="1.2"
             initial={{ scale: 0.65, opacity: 0.85 }}
             animate={{ scale: [0.7, 1.65], opacity: [0.85, 0] }}
@@ -99,21 +99,21 @@ export function DragSparkline({ values }: DragSparklineProps) {
           cx={last.x}
           cy={last.y}
           r="3"
-          fill="#f8fafc"
-          stroke="#38bdf8"
-          strokeWidth="1.4"
+          fill="#ede4e6"
+          stroke="#e2a396"
+          strokeWidth="1.3"
         />
       </svg>
 
-      <div className="flex justify-between font-mono text-[10px] text-slate-400 tabular-nums">
+      <div className="flex justify-between font-mono text-[10px] text-[#9c8489] tabular-nums">
         <span>Low {min.toFixed(3)}</span>
         <span
           className={
             delta <= -0.002
-              ? "text-emerald-300 font-medium"
+              ? "text-[#90b8a3] font-medium"
               : delta >= 0.002
-                ? "text-amber-300 font-medium"
-                : "text-slate-400"
+                ? "text-[#e56e83] font-medium"
+                : "text-[#9c8489]"
           }
         >
           {delta > 0 ? `+${delta.toFixed(3)}` : delta.toFixed(3)} ΔCd

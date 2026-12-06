@@ -49,8 +49,8 @@ export function BiometricPip({
       {/* Keep video + skeleton canvas mounted at non-zero size so HandTracker decoding stays alive */}
       <SpotlightPanel
         beam={isRunning}
-        beamColorFrom="#34d399"
-        beamColorTo="#38bdf8"
+        beamColorFrom="#e2a396"
+        beamColorTo="#b93b52"
         className={
           showExpanded
             ? "w-[232px] 2xl:w-[264px] overflow-hidden rounded-[20px] transition-all duration-200"
@@ -58,29 +58,29 @@ export function BiometricPip({
         }
       >
         <div className="flex items-center justify-between border-b border-white/[0.08] px-3 py-2">
-          <div className="flex items-center gap-2 font-display text-[11px] font-semibold tracking-tight text-white">
+          <div className="flex items-center gap-2 font-display text-[11px] font-semibold tracking-tight text-[#ede4e6]">
             <span className="relative flex h-2 w-2 items-center justify-center">
               {(isRunning || isLoading) && !prefersReduced && (
                 <span
                   className={`absolute inline-flex h-full w-full animate-ping rounded-full ${
-                    isRunning ? "bg-emerald-400/70" : "bg-sky-400/70"
+                    isRunning ? "bg-[#7ea892]/70" : "bg-[#e2a396]/65"
                   }`}
                 />
               )}
               <span
                 className={`relative h-1.5 w-1.5 rounded-full ${
                   isRunning
-                    ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
+                    ? "bg-[#7ea892] shadow-[0_0_8px_#7ea892]"
                     : isLoading
-                      ? "bg-sky-400"
-                      : "bg-slate-500"
+                      ? "bg-[#e2a396]"
+                      : "bg-[#7d676b]"
                 }`}
               />
             </span>
             <span>Vision Link</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+            <span className="font-mono text-[10px] text-[#9c8489] tabular-nums">
               {activeHands}/2 hands
             </span>
             <button
@@ -88,14 +88,14 @@ export function BiometricPip({
               onClick={onToggleVisible}
               title="Minimize Vision PiP"
               aria-label="Minimize Vision PiP"
-              className="rounded-md p-0.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+              className="rounded-md p-0.5 text-[#9c8489] transition hover:bg-white/10 hover:text-[#ede4e6]"
             >
               <EyeOff className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="relative h-[132px] 2xl:h-[150px] w-full overflow-hidden bg-[#020408]">
+        <div className="relative h-[132px] 2xl:h-[150px] w-full overflow-hidden bg-black">
           <video
             ref={videoRef}
             muted
@@ -117,8 +117,8 @@ export function BiometricPip({
               className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] studio-scan-line"
               style={{
                 background:
-                  "linear-gradient(90deg, transparent, rgba(56,189,248,0.88), transparent)",
-                boxShadow: "0 0 12px rgba(56,189,248,0.55)",
+                  "linear-gradient(90deg, transparent, rgba(226,163,150,0.85), transparent)",
+                boxShadow: "0 0 12px rgba(226,163,150,0.45)",
               }}
               aria-hidden="true"
             />
@@ -126,16 +126,16 @@ export function BiometricPip({
 
           {/* Machined optical corner crosshairs */}
           <div className="pointer-events-none absolute inset-0 border border-white/[0.06]">
-            <div className="absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-sky-300/50" />
-            <div className="absolute right-2 top-2 h-2.5 w-2.5 border-r border-t border-sky-300/50" />
-            <div className="absolute left-2 bottom-2 h-2.5 w-2.5 border-l border-b border-sky-300/50" />
-            <div className="absolute right-2 bottom-2 h-2.5 w-2.5 border-r border-b border-sky-300/50" />
+            <div className="absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-[#e2a396]/45" />
+            <div className="absolute right-2 top-2 h-2.5 w-2.5 border-r border-t border-[#e2a396]/45" />
+            <div className="absolute left-2 bottom-2 h-2.5 w-2.5 border-l border-b border-[#e2a396]/45" />
+            <div className="absolute right-2 bottom-2 h-2.5 w-2.5 border-r border-b border-[#e2a396]/45" />
           </div>
 
           {!isRunning && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#030509]/55 px-3 text-center backdrop-blur-[2px]">
-              <Camera className="h-4 w-4 text-sky-300/80" />
-              <p className="font-sans text-[11px] leading-snug text-slate-300">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/65 px-3 text-center backdrop-blur-[2px]">
+              <Camera className="h-4 w-4 text-[#e2a396]" />
+              <p className="font-sans text-[11px] leading-snug text-[#c7b3b7]">
                 {trackerMessage}
               </p>
               {interactionMode === "mouse" ? (
@@ -143,7 +143,7 @@ export function BiometricPip({
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   onClick={onSwitchToHand}
-                  className="rounded-lg border border-sky-300/45 bg-sky-400/15 px-2.5 py-1 font-sans text-[11px] font-medium text-white shadow-[0_0_16px_rgba(56,189,248,0.22)] transition hover:bg-sky-400/25"
+                  className="rounded-lg border border-[#e2a396]/45 bg-[#e2a396]/14 px-2.5 py-1 font-sans text-[11px] font-medium text-[#f8eff1] shadow-[0_0_16px_rgba(226,163,150,0.18)] transition hover:bg-[#e2a396]/24"
                 >
                   Enable Hand Tracking
                 </motion.button>
@@ -152,7 +152,7 @@ export function BiometricPip({
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   onClick={onSwitchToMouse}
-                  className="rounded-lg border border-amber-400/45 bg-amber-400/15 px-2.5 py-1 font-sans text-[11px] font-medium text-amber-100 transition hover:bg-amber-400/25"
+                  className="rounded-lg border border-[#b93b52]/50 bg-[#b93b52]/20 px-2.5 py-1 font-sans text-[11px] font-medium text-[#f8eff1] transition hover:bg-[#b93b52]/30"
                 >
                   Fallback: Mouse Studio
                 </motion.button>
@@ -161,9 +161,9 @@ export function BiometricPip({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-1 border-t border-white/[0.08] bg-black/60 px-2.5 py-1.5 font-mono text-[10px]">
-          <div className="truncate text-violet-300">L: {readout.left}</div>
-          <div className="truncate text-right text-sky-300">R: {readout.right}</div>
+        <div className="grid grid-cols-2 gap-1 border-t border-white/[0.08] bg-black/80 px-2.5 py-1.5 font-mono text-[10px]">
+          <div className="truncate text-[#90b8a3]">L: {readout.left}</div>
+          <div className="truncate text-right text-[#e2a396]">R: {readout.right}</div>
         </div>
       </SpotlightPanel>
 
@@ -173,9 +173,9 @@ export function BiometricPip({
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.96 }}
           onClick={onToggleVisible}
-          className="flex items-center gap-1.5 rounded-xl px-3 py-2 font-sans text-[11px] font-medium text-white studio-glass transition hover:border-sky-300/45"
+          className="flex items-center gap-1.5 rounded-xl px-3 py-2 font-sans text-[11px] font-medium text-[#ede4e6] studio-glass transition hover:border-[#e2a396]/45"
         >
-          <Hand className="h-3.5 w-3.5 text-sky-300" />
+          <Hand className="h-3.5 w-3.5 text-[#e2a396]" />
           <span>Vision Link</span>
         </motion.button>
       )}

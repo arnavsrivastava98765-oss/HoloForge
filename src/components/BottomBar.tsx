@@ -23,10 +23,10 @@ export function BottomBar({ interactionMode, pipVisible }: BottomBarProps) {
             : "max-w-[calc(100vw-360px)]"
         }`}
       >
-        <span className="truncate font-sans text-[11px] font-medium text-slate-200/90">
+        <span className="truncate font-sans text-[11px] font-medium text-[#e0d2d5]">
           {interactionMode === "mouse"
             ? "Left-drag Sculpt · Right-drag Orbit · Scroll Zoom"
-            : "Purple Closer/Back Zoom · Open Palm Turn · R-Pinch Sculpt · L-Fist Mirror · R-Peace Wind"}
+            : "Hands Closer/Back Zoom · Open Palm Turn · R-Pinch Sculpt · L-Fist Mirror · R-Peace Wind"}
         </span>
 
         <span className="hidden xl:block h-3.5 w-px bg-white/10 shrink-0" />
@@ -35,9 +35,9 @@ export function BottomBar({ interactionMode, pipVisible }: BottomBarProps) {
           {HOTKEY_HINTS.map((item) => (
             <span
               key={item.key}
-              className="flex items-center gap-1 font-sans text-[10px] text-slate-400"
+              className="flex items-center gap-1 font-sans text-[10px] text-[#9c8489]"
             >
-              <kbd className="rounded-md border border-white/15 bg-black/50 px-1.5 py-[1px] font-mono text-[9px] font-medium text-sky-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <kbd className="rounded-md border border-[#e2a396]/25 bg-black/65 px-1.5 py-[1px] font-mono text-[9px] font-medium text-[#e2a396] shadow-[inset_0_1px_0_rgba(240,200,191,0.08)]">
                 {item.key}
               </kbd>
               <span>{item.label}</span>
@@ -46,7 +46,7 @@ export function BottomBar({ interactionMode, pipVisible }: BottomBarProps) {
         </div>
 
         <span className="hidden 2xl:block h-3.5 w-px bg-white/10 shrink-0" />
-        <span className="hidden 2xl:inline-flex items-baseline shrink-0 font-serif italic text-[15px] leading-none tracking-wide text-zinc-200">
+        <span className="hidden 2xl:inline-flex items-baseline shrink-0 font-serif italic text-[15px] leading-none tracking-wide text-[#e2a396]">
           by-Arnavvv
         </span>
       </motion.footer>

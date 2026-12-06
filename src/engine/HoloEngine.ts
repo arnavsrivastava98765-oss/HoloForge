@@ -205,7 +205,7 @@ export class HoloEngine {
     this.callbacks.onRendererStatus("initializing");
 
     this.scene = new Scene();
-    this.scene.fog = new FogExp2(new Color("#030509"), 0.036);
+    this.scene.fog = new FogExp2(new Color("#000000"), 0.04);
 
     this.camera = new PerspectiveCamera(43, 1, 0.05, 100);
     this.camera.position.set(4.6, 2.7, 5.1);
@@ -220,7 +220,7 @@ export class HoloEngine {
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.05;
     this.renderer.localClippingEnabled = true;
 
     const domElement = this.renderer.domElement;
@@ -252,9 +252,9 @@ export class HoloEngine {
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.bloomPass = new UnrealBloomPass(
       new Vector2(1, 1),
-      0.36,
-      0.34,
-      0.8,
+      0.24,
+      0.28,
+      0.84,
     );
     this.outputPass = new OutputPass();
 
@@ -268,10 +268,10 @@ export class HoloEngine {
     this.sculpt.mesh.renderOrder = 1;
 
     const wireMaterial = new MeshBasicMaterial({
-      color: "#43e7ff",
+      color: "#d99b8e",
       wireframe: true,
       transparent: true,
-      opacity: 0.105,
+      opacity: 0.09,
       depthWrite: false,
       blending: AdditiveBlending,
     });
@@ -315,7 +315,7 @@ export class HoloEngine {
     this.brushRing = new Mesh(
       new RingGeometry(0.82, 1, 72),
       new MeshBasicMaterial({
-        color: "#9effff",
+        color: "#f0c8bf",
         transparent: true,
         opacity: 0,
         side: DoubleSide,
@@ -330,8 +330,8 @@ export class HoloEngine {
     this.scene.add(this.brushRing);
 
     this.handReticles = {
-      left: this.createHandReticle("#865dff"),
-      right: this.createHandReticle("#00f0ff"),
+      left: this.createHandReticle("#7ea892"),
+      right: this.createHandReticle("#e2a396"),
     };
     this.scene.add(this.handReticles.left.mesh);
     this.scene.add(this.handReticles.right.mesh);
@@ -389,10 +389,10 @@ export class HoloEngine {
     );
 
     const material = new PointsMaterial({
-      color: "#3fd9eb",
+      color: "#b89598",
       size: 0.018,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.16,
       depthWrite: false,
       blending: AdditiveBlending,
       sizeAttenuation: true,

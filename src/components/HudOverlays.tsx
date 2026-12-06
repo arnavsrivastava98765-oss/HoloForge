@@ -16,13 +16,13 @@ interface HudOverlaysProps {
 }
 
 const TONE_CLASSES: Record<HudToast["tone"], string> = {
-  cyan: "border-sky-300/45 text-white shadow-[0_12px_36px_-8px_rgba(56,189,248,0.28)]",
+  cyan: "border-[#e2a396]/45 text-[#f8eff1] shadow-[0_12px_36px_-8px_rgba(226,163,150,0.2)]",
   emerald:
-    "border-emerald-400/50 text-emerald-50 shadow-[0_12px_36px_-8px_rgba(52,211,153,0.28)]",
+    "border-[#7ea892]/50 text-[#e4f0ea] shadow-[0_12px_36px_-8px_rgba(126,168,146,0.22)]",
   amber:
-    "border-amber-400/50 text-amber-50 shadow-[0_12px_36px_-8px_rgba(251,191,36,0.26)]",
+    "border-[#d67a5c]/50 text-[#faeee8] shadow-[0_12px_36px_-8px_rgba(214,122,92,0.24)]",
   violet:
-    "border-violet-400/50 text-violet-50 shadow-[0_12px_36px_-8px_rgba(139,92,246,0.3)]",
+    "border-[#b93b52]/55 text-[#f8eff1] shadow-[0_12px_36px_-8px_rgba(185,59,82,0.26)]",
 };
 
 export function HudOverlays({
@@ -49,15 +49,15 @@ export function HudOverlays({
             <div
               className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 studio-glass ${TONE_CLASSES[toast.tone]}`}
             >
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-sky-300" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#e2a396]" />
               <div className="flex items-center gap-2 text-[11px] leading-tight">
                 <KineticDecode
                   text={toast.title}
                   durationMs={260}
                   className="font-display font-semibold tracking-wide"
                 />
-                <span className="text-slate-600">/</span>
-                <span className="font-sans text-slate-200">{toast.detail}</span>
+                <span className="text-[#7d676b]">/</span>
+                <span className="font-sans text-[#e0d2d5]">{toast.detail}</span>
               </div>
             </div>
           </motion.div>
@@ -74,7 +74,7 @@ export function HudOverlays({
             transition={{ duration: 0.2, ease: STUDIO_EASE }}
             className="pointer-events-none fixed top-[70px] inset-x-0 z-20 flex justify-center px-4"
           >
-            <div className="rounded-full border border-emerald-400/40 px-4 py-1 font-sans text-xs text-emerald-100 studio-glass">
+            <div className="rounded-full border border-[#7ea892]/45 px-4 py-1 font-sans text-xs text-[#e4f0ea] studio-glass">
               “{voiceTranscript}”
             </div>
           </motion.div>
@@ -91,19 +91,19 @@ export function HudOverlays({
             transition={{ duration: 0.28, ease: STUDIO_EASE }}
             className="pointer-events-none fixed bottom-14 inset-x-0 z-30 flex justify-center px-4"
           >
-            <div className="relative overflow-hidden rounded-2xl border border-emerald-400/50 px-4 py-3 studio-glass shadow-[0_18px_48px_-10px_rgba(16,185,129,0.3)]">
+            <div className="relative overflow-hidden rounded-2xl border border-[#e2a396]/45 px-4 py-3 studio-glass shadow-[0_18px_48px_-10px_rgba(185,59,82,0.28)]">
               <OrbitalBorderBeam
                 size={64}
                 duration={4}
-                colorFrom="#34d399"
-                colorTo="#38bdf8"
+                colorFrom="#f0c8bf"
+                colorTo="#b93b52"
                 radius={14}
               />
-              <div className="relative z-10 flex items-center gap-2 font-display text-xs font-semibold text-white">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <div className="relative z-10 flex items-center gap-2 font-display text-xs font-semibold text-[#f8eff1]">
+                <CheckCircle2 className="h-4 w-4 text-[#90b8a3]" />
                 <span>Hardware Exported · {exportSummary.filename}</span>
               </div>
-              <div className="relative z-10 mt-1 flex items-center gap-3 font-mono text-[10px] text-slate-300 tabular-nums">
+              <div className="relative z-10 mt-1 flex items-center gap-3 font-mono text-[10px] text-[#c7b3b7] tabular-nums">
                 <span>{exportSummary.triangleCount.toLocaleString()} tris</span>
                 <span>·</span>
                 <span>{formatBytes(exportSummary.byteLength)}</span>

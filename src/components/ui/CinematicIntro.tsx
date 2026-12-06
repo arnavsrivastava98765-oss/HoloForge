@@ -9,7 +9,7 @@ import { CursorSwarmCanvas } from "./CursorSwarmCanvas";
 import { PerimeterComputerHud } from "./PerimeterComputerHud";
 
 interface CinematicIntroProps {
-  onComplete: () => void;
+  onComplete: (skipped?: boolean) => void;
 }
 
 const STUDIO_CALM_EASE = [0.22, 1, 0.36, 1] as const;
@@ -34,15 +34,28 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   }));
   const [progressPct, setProgressPct] = useState(prefersReduced ? 100 : 0);
   const [elapsedSec, setElapsedSec] = useState(prefersReduced ? 50 : 0);
+  const [skippedExit, setSkippedExit] = useState(false);
 
-  const triggerFinish = (): void => {
+  const triggerFinish = (skipped = false): void => {
     if (completedRef.current) {
       return;
     }
     completedRef.current = true;
     setProgressPct(100);
     setElapsedSec(50);
-    onCompleteRef.current();
+
+    if (skipped) {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      setSkippedExit(true);
+      window.setTimeout(() => {
+        onCompleteRef.current(true);
+      }, 0);
+      return;
+    }
+
+    onCompleteRef.current(false);
   };
 
   useEffect(() => {
@@ -54,8 +67,24 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   }, []);
 
   useEffect(() => {
+    const handleKey = (e: KeyboardEvent): void => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) {
+        return;
+      }
+      if (e.key === "Enter" || e.code === "NumpadEnter" || e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        triggerFinish(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKey, { capture: true });
+    return () => window.removeEventListener("keydown", handleKey, { capture: true });
+  }, []);
+
+  useEffect(() => {
     if (prefersReduced) {
-      const t = window.setTimeout(triggerFinish, 950);
+      const t = window.setTimeout(() => triggerFinish(false), 950);
       return () => window.clearTimeout(t);
     }
 
@@ -74,20 +103,11 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     };
     raf = requestAnimationFrame(tick);
 
-    const finishTimer = window.setTimeout(triggerFinish, TOTAL_INTRO_MS);
-
-    const handleKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        triggerFinish();
-      }
-    };
-    window.addEventListener("keydown", handleKey);
+    const finishTimer = window.setTimeout(() => triggerFinish(false), TOTAL_INTRO_MS);
 
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(finishTimer);
-      window.removeEventListener("keydown", handleKey);
     };
   }, [prefersReduced]);
 
@@ -105,17 +125,17 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       ref={stageRef}
       role="dialog"
       aria-label="HoloForge Opening Showcase"
-      onClick={triggerFinish}
+      onClick={() => triggerFinish(true)}
       onPointerMove={handlePointerMove}
       data-cursor="intro"
       initial={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
       exit={
-        prefersReduced
+        prefersReduced || skippedExit
           ? { opacity: 0 }
           : { clipPath: "inset(50% 0% 50% 0%)", opacity: 0 }
       }
       transition={{
-        duration: prefersReduced ? 0.2 : 1.35,
+        duration: prefersReduced ? 0.18 : skippedExit ? 0.2 : 1.35,
         ease: [0.76, 0, 0.24, 1],
       }}
       className="fixed inset-0 z-50 overflow-hidden bg-black select-none"

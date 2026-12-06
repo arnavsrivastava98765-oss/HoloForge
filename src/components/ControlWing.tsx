@@ -89,7 +89,7 @@ export function ControlWing({
         {/* Sculpt Tools Section */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xs font-semibold tracking-tight text-white">
+            <h2 className="font-display text-xs font-semibold tracking-tight text-[#ede4e6]">
               Sculpting
             </h2>
             <motion.button
@@ -99,8 +99,8 @@ export function ControlWing({
               title="Toggle X-Axis Mirror Symmetry (S)"
               className={`flex items-center gap-1.5 rounded-lg border px-2 py-0.5 font-sans text-[11px] font-medium transition ${
                 brush.symmetry
-                  ? "border-violet-400/55 bg-violet-500/20 text-violet-100 shadow-[0_0_16px_rgba(139,92,246,0.28)]"
-                  : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+                  ? "border-[#b93b52]/55 bg-[#b93b52]/20 text-[#f8eff1] shadow-[0_0_14px_rgba(185,59,82,0.24)]"
+                  : "border-white/10 bg-white/[0.03] text-[#c7b3b7] hover:border-[#e2a396]/25 hover:text-[#ede4e6]"
               }`}
             >
               <FlipHorizontal2 className="h-3 w-3" />
@@ -122,28 +122,28 @@ export function ControlWing({
                     title={tool.hint}
                     className={`relative overflow-hidden rounded-xl border px-2.5 py-2 text-left font-sans text-xs transition-colors ${
                       active
-                        ? "border-sky-300/45 text-white font-semibold"
-                        : "border-white/[0.07] bg-white/[0.02] text-slate-300 font-medium hover:border-white/20 hover:text-white"
+                        ? "border-[#e2a396]/45 text-[#f8eff1] font-semibold"
+                        : "border-white/[0.08] bg-white/[0.02] text-[#c7b3b7] font-medium hover:border-[#e2a396]/25 hover:text-[#ede4e6]"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="sculpt-tool-pill"
                         transition={STUDIO_SPRING}
-                        className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-sky-500/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                        className="absolute inset-0 bg-gradient-to-b from-[#e2a396]/18 to-[#b93b52]/12 shadow-[inset_0_1px_0_rgba(240,200,191,0.22)]"
                       />
                     )}
                     <div className="relative z-10 flex items-center justify-between gap-1.5">
                       <span className="flex items-center gap-1.5">
                         <Icon
                           className={`h-3.5 w-3.5 ${
-                            active ? "text-sky-300" : "text-slate-400"
+                            active ? "text-[#e2a396]" : "text-[#9c8489]"
                           }`}
                         />
                         <span>{tool.label}</span>
                       </span>
                       {active && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-sky-300 shadow-[0_0_8px_#38bdf8]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#e2a396] shadow-[0_0_8px_#e2a396]" />
                       )}
                     </div>
                   </motion.button>
@@ -155,10 +155,10 @@ export function ControlWing({
           <div className="space-y-3 pt-0.5">
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-sans font-medium text-slate-300">
+                <span className="font-sans font-medium text-[#c7b3b7]">
                   Brush Radius
                 </span>
-                <span className="font-mono font-medium text-sky-200 tabular-nums">
+                <span className="font-mono font-medium text-[#f0c8bf] tabular-nums">
                   {brush.radius.toFixed(2)}
                 </span>
               </div>
@@ -173,10 +173,10 @@ export function ControlWing({
             </div>
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-sans font-medium text-slate-300">
+                <span className="font-sans font-medium text-[#c7b3b7]">
                   Strength
                 </span>
-                <span className="font-mono font-medium text-sky-200 tabular-nums">
+                <span className="font-mono font-medium text-[#f0c8bf] tabular-nums">
                   {Math.round(brush.strength * 100)}%
                 </span>
               </div>
@@ -194,30 +194,36 @@ export function ControlWing({
 
         {/* Display Mode & Slicer */}
         <section className="space-y-2.5 border-t border-white/[0.08] pt-3">
-          <h2 className="font-display text-xs font-semibold tracking-tight text-white">
+          <h2 className="font-display text-xs font-semibold tracking-tight text-[#ede4e6]">
             Surface Inspection
           </h2>
 
           <LayoutGroup id="control-visual-mode">
-            <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-black/40 p-0.5">
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-black/55 p-0.5">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={() => onSetVisualMode("hologram")}
                 className={`relative flex flex-col items-center gap-0.5 rounded-lg py-1.5 font-sans text-[11px] font-medium transition-colors ${
                   visualMode === "hologram" && !slicerActive
-                    ? "text-white"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "text-[#f8eff1]"
+                    : "text-[#9c8489] hover:text-[#ede4e6]"
                 }`}
               >
                 {visualMode === "hologram" && !slicerActive && (
                   <motion.span
                     layoutId="visual-mode-pill"
                     transition={STUDIO_SPRING}
-                    className="absolute inset-0 rounded-lg border border-sky-300/40 bg-sky-400/15 shadow-[0_0_14px_rgba(56,189,248,0.2)]"
+                    className="absolute inset-0 rounded-lg border border-[#e2a396]/42 bg-[#e2a396]/16 shadow-[0_0_12px_rgba(226,163,150,0.18)]"
                   />
                 )}
-                <Sparkles className="relative z-10 h-3.5 w-3.5 text-sky-300" />
+                <Sparkles
+                  className={`relative z-10 h-3.5 w-3.5 ${
+                    visualMode === "hologram" && !slicerActive
+                      ? "text-[#e2a396]"
+                      : "text-[#9c8489]"
+                  }`}
+                />
                 <span className="relative z-10">Holo</span>
               </motion.button>
 
@@ -228,18 +234,22 @@ export function ControlWing({
                 title="Aero Pressure Heatmap (H)"
                 className={`relative flex flex-col items-center gap-0.5 rounded-lg py-1.5 font-sans text-[11px] font-medium transition-colors ${
                   visualMode === "heatmap"
-                    ? "text-amber-50"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "text-[#f8eff1]"
+                    : "text-[#9c8489] hover:text-[#ede4e6]"
                 }`}
               >
                 {visualMode === "heatmap" && (
                   <motion.span
                     layoutId="visual-mode-pill"
                     transition={STUDIO_SPRING}
-                    className="absolute inset-0 rounded-lg border border-amber-400/50 bg-amber-400/15 shadow-[0_0_14px_rgba(251,191,36,0.24)]"
+                    className="absolute inset-0 rounded-lg border border-[#d67a5c]/50 bg-[#d67a5c]/18 shadow-[0_0_14px_rgba(214,122,92,0.2)]"
                   />
                 )}
-                <Flame className="relative z-10 h-3.5 w-3.5 text-amber-300" />
+                <Flame
+                  className={`relative z-10 h-3.5 w-3.5 ${
+                    visualMode === "heatmap" ? "text-[#e59277]" : "text-[#9c8489]"
+                  }`}
+                />
                 <span className="relative z-10">Thermal</span>
               </motion.button>
 
@@ -250,18 +260,22 @@ export function ControlWing({
                 title="Slicer Layer Preview (L)"
                 className={`relative flex flex-col items-center gap-0.5 rounded-lg py-1.5 font-sans text-[11px] font-medium transition-colors ${
                   slicerActive
-                    ? "text-rose-50"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "text-[#f8eff1]"
+                    : "text-[#9c8489] hover:text-[#ede4e6]"
                 }`}
               >
                 {slicerActive && (
                   <motion.span
                     layoutId="visual-mode-pill"
                     transition={STUDIO_SPRING}
-                    className="absolute inset-0 rounded-lg border border-rose-400/50 bg-rose-500/20 shadow-[0_0_14px_rgba(251,113,133,0.24)]"
+                    className="absolute inset-0 rounded-lg border border-[#b93b52]/55 bg-[#b93b52]/22 shadow-[0_0_14px_rgba(185,59,82,0.25)]"
                   />
                 )}
-                <Layers className="relative z-10 h-3.5 w-3.5 text-rose-300" />
+                <Layers
+                  className={`relative z-10 h-3.5 w-3.5 ${
+                    slicerActive ? "text-[#e56e83]" : "text-[#9c8489]"
+                  }`}
+                />
                 <span className="relative z-10">Slicer</span>
               </motion.button>
             </div>
@@ -278,10 +292,10 @@ export function ControlWing({
               >
                 <div className="rounded-xl p-2.5 studio-subpanel">
                   <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                    <span className="font-sans font-medium text-slate-300">
+                    <span className="font-sans font-medium text-[#c7b3b7]">
                       Layer Cut Height
                     </span>
-                    <span className="font-mono font-semibold text-rose-300 tabular-nums">
+                    <span className="font-mono font-semibold text-[#e56e83] tabular-nums">
                       {slicer.layerPercent}%
                     </span>
                   </div>
@@ -292,7 +306,7 @@ export function ControlWing({
                     value={slicer.layerPercent}
                     onChange={onSetSlicerLayer}
                     ariaLabel="Slicer Layer Height"
-                    accentColor="rgba(251, 113, 133, 0.88)"
+                    accentColor="rgba(185, 59, 82, 0.92)"
                   />
                 </div>
               </motion.div>
@@ -303,7 +317,7 @@ export function ControlWing({
         {/* Wind Tunnel Section */}
         <section className="space-y-2.5 border-t border-white/[0.08] pt-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xs font-semibold tracking-tight text-white">
+            <h2 className="font-display text-xs font-semibold tracking-tight text-[#ede4e6]">
               Wind Tunnel
             </h2>
             <motion.button
@@ -313,8 +327,8 @@ export function ControlWing({
               title="Toggle Wind Tunnel (W)"
               className={`flex items-center gap-1.5 rounded-lg border px-2 py-0.5 font-sans text-[11px] font-medium transition ${
                 wind.enabled
-                  ? "border-emerald-400/55 bg-emerald-500/20 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.28)]"
-                  : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+                  ? "border-[#7ea892]/50 bg-[#7ea892]/16 text-[#e4f0ea] shadow-[0_0_16px_rgba(126,168,146,0.2)]"
+                  : "border-white/10 bg-white/[0.03] text-[#c7b3b7] hover:border-[#e2a396]/25 hover:text-[#ede4e6]"
               }`}
             >
               <Wind className="h-3 w-3" />
@@ -325,10 +339,10 @@ export function ControlWing({
           <div className="space-y-3 pt-0.5">
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-sans font-medium text-slate-300">
+                <span className="font-sans font-medium text-[#c7b3b7]">
                   Airflow Velocity
                 </span>
-                <span className="font-mono font-medium text-sky-200 tabular-nums">
+                <span className="font-mono font-medium text-[#f0c8bf] tabular-nums">
                   {wind.speedKmh} km/h
                 </span>
               </div>
@@ -340,16 +354,16 @@ export function ControlWing({
                 onChange={(v) => onUpdateWind({ speedKmh: v })}
                 ariaLabel="Wind Speed"
                 accentColor={
-                  wind.enabled ? "rgba(52, 211, 153, 0.9)" : undefined
+                  wind.enabled ? "rgba(126, 168, 146, 0.9)" : undefined
                 }
               />
             </div>
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="font-sans font-medium text-slate-300">
+                <span className="font-sans font-medium text-[#c7b3b7]">
                   Angle of Attack
                 </span>
-                <span className="font-mono font-medium text-sky-200 tabular-nums">
+                <span className="font-mono font-medium text-[#f0c8bf] tabular-nums">
                   {wind.angleOfAttackDeg > 0
                     ? `+${wind.angleOfAttackDeg}°`
                     : `${wind.angleOfAttackDeg}°`}
@@ -367,37 +381,37 @@ export function ControlWing({
           </div>
         </section>
 
-        {/* Stark Auto-Streamline Primary Action */}
+        {/* Auto-Streamline Primary Action */}
         <motion.button
           type="button"
           whileHover={{ scale: 1.015 }}
           whileTap={{ scale: 0.97 }}
           onClick={onTriggerOptimize}
           disabled={isOptimizing}
-          title="Stark Auto-Streamline (Space)"
-          className="relative w-full overflow-hidden rounded-xl border border-sky-300/40 bg-gradient-to-r from-sky-500/20 via-cyan-500/15 to-emerald-500/20 px-3 py-2.5 font-display text-xs font-semibold tracking-wide text-white shadow-[0_12px_28px_-10px_rgba(56,189,248,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] transition hover:border-sky-200/75 disabled:cursor-wait"
+          title="Auto-Streamline (Space)"
+          className="relative w-full overflow-hidden rounded-xl border border-[#e2a396]/45 bg-gradient-to-r from-[#b93b52]/24 via-[#e2a396]/14 to-[#b93b52]/20 px-3 py-2.5 font-display text-xs font-semibold tracking-wide text-[#f8eff1] shadow-[0_12px_28px_-10px_rgba(185,59,82,0.32),inset_0_1px_0_rgba(240,200,191,0.24)] transition hover:border-[#f0c8bf]/75 disabled:cursor-wait"
         >
           <OrbitalBorderBeam
             size={64}
             duration={4.2}
-            colorFrom="#38bdf8"
-            colorTo="#34d399"
+            colorFrom="#f0c8bf"
+            colorTo="#b93b52"
             radius={11}
           />
           {!isOptimizing && (
             <span
-              className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent studio-shimmer-bar"
+              className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#f0c8bf]/20 to-transparent studio-shimmer-bar"
               aria-hidden="true"
             />
           )}
           {isOptimizing && (
             <span
-              className="absolute inset-y-0 left-0 bg-sky-400/30 transition-all duration-75"
+              className="absolute inset-y-0 left-0 bg-[#b93b52]/35 transition-all duration-75"
               style={{ width: `${Math.round(optimizeProgress * 100)}%` }}
             />
           )}
           <span className="relative z-10 flex items-center justify-center gap-2">
-            <Zap className="h-3.5 w-3.5 text-sky-300" />
+            <Zap className="h-3.5 w-3.5 text-[#e2a396]" />
             <span>
               {isOptimizing
                 ? `Streamlining ${Math.round(optimizeProgress * 100)}%`

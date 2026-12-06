@@ -520,8 +520,8 @@ export class HandTracker {
   }
 
   /**
-   * Draws the mirrored 21-point cyan skeleton used by the Biometric Vision
-   * PiP. The canvas should sit above the mirrored webcam element.
+   * Draws the mirrored 21-point metallic rose-bronze & eucalyptus-sage skeleton
+   * used by the Biometric Vision PiP. The canvas sits above the mirrored webcam.
    */
   public static drawOverlay(
     canvas: HTMLCanvasElement,
@@ -549,8 +549,8 @@ export class HandTracker {
     for (const hand of frame.hands) {
       const color =
         hand.handedness === "Right"
-          ? "#00f0ff"
-          : "#956bff";
+          ? "#e2a396"
+          : "#7ea892";
 
       context.strokeStyle = color;
       context.fillStyle = color;
@@ -594,7 +594,7 @@ export class HandTracker {
       const index = hand.landmarks[8];
 
       context.strokeStyle =
-        hand.pinchDistance < 0.42 ? "#ffffff" : color;
+        hand.pinchDistance < 0.42 ? "#ede4e6" : color;
       context.lineWidth = Math.max(2, width / 105);
       context.beginPath();
       context.moveTo((1 - thumb.x) * width, thumb.y * height);
@@ -616,7 +616,7 @@ export class HandTracker {
       );
 
       context.shadowBlur = 0;
-      context.fillStyle = "rgba(3, 8, 16, 0.82)";
+      context.fillStyle = "rgba(0, 0, 0, 0.85)";
       context.fillRect(labelX, labelY, 126, 19);
 
       context.strokeStyle = color;

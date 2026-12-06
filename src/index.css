@@ -5,15 +5,17 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --surface-void: oklch(0.105 0.011 255);
-    --surface-panel: oklch(0.155 0.013 252 / 0.82);
-    --surface-subpanel: oklch(0.188 0.013 252 / 0.56);
-    --ink-primary: oklch(0.97 0.006 240);
-    --ink-secondary: oklch(0.81 0.016 242);
-    --ink-muted: oklch(0.64 0.018 244);
-    --accent-ice: oklch(0.79 0.13 205);
-    --hairline: rgba(255, 255, 255, 0.085);
-    --hairline-strong: rgba(255, 255, 255, 0.14);
+    --surface-void: #000000;
+    --surface-panel: oklch(0.118 0.011 8 / 0.88);
+    --surface-subpanel: oklch(0.155 0.013 10 / 0.62);
+    --ink-primary: oklch(0.935 0.012 8);
+    --ink-secondary: oklch(0.74 0.02 6);
+    --ink-muted: oklch(0.56 0.018 8);
+    --accent-rose: oklch(0.77 0.068 25);
+    --accent-bordeaux: oklch(0.51 0.145 12);
+    --accent-sage: oklch(0.7 0.055 156);
+    --hairline: rgba(226, 163, 150, 0.13);
+    --hairline-strong: rgba(226, 163, 150, 0.26);
     --spring-ease: linear(
       0, 0.012 1%, 0.056 2%, 0.254 4.5%, 0.722 9%, 1.045 14%,
       1.132 18%, 1.112 22%, 1.038 29%, 0.992 38%, 0.998 55%, 1
@@ -66,28 +68,28 @@
 }
 
 @layer components {
-  /* Machined velvet-obsidian glass wing with subtle specular top edge & pointer spotlight */
+  /* Machined pitch-black obsidian glass wing with rose-bronze spotlight & hairline edge */
   .studio-glass,
   .stark-glass {
     position: relative;
     background:
       radial-gradient(
         300px circle at var(--mx, 50%) var(--my, 0%),
-        rgba(56, 189, 248, 0.08),
+        rgba(226, 163, 150, 0.08),
         transparent 70%
       ),
       linear-gradient(
         180deg,
-        rgba(15, 20, 31, 0.86) 0%,
-        rgba(7, 10, 17, 0.9) 100%
+        rgba(18, 13, 15, 0.88) 0%,
+        rgba(5, 4, 5, 0.94) 100%
       );
-    border: 1px solid var(--hairline);
-    backdrop-filter: blur(24px) saturate(135%);
-    -webkit-backdrop-filter: blur(24px) saturate(135%);
+    border: 1px solid rgba(237, 228, 230, 0.085);
+    backdrop-filter: blur(24px) saturate(118%);
+    -webkit-backdrop-filter: blur(24px) saturate(118%);
     box-shadow:
-      0 28px 68px -18px rgba(0, 0, 0, 0.85),
-      inset 0 1px 0 rgba(255, 255, 255, 0.11),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+      0 28px 68px -18px rgba(0, 0, 0, 0.95),
+      inset 0 1px 0 rgba(226, 163, 150, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.45);
   }
 
   .studio-glass::before {
@@ -98,7 +100,7 @@
     border-radius: inherit;
     background: radial-gradient(
       200px circle at var(--mx, -240px) var(--my, -240px),
-      rgba(125, 211, 252, 0.32),
+      rgba(226, 163, 150, 0.34),
       transparent 65%
     );
     padding: 1px;
@@ -119,18 +121,18 @@
   .stark-subpanel {
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.032) 0%,
-      rgba(255, 255, 255, 0.012) 100%
+      rgba(226, 163, 150, 0.04) 0%,
+      rgba(185, 59, 82, 0.014) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.075);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(226, 163, 150, 0.11);
+    box-shadow: inset 0 1px 0 rgba(240, 200, 191, 0.055);
   }
 }
 
 /* Precision peripheral dot grid leaving the center 3D model completely clean */
 .studio-dot-matrix {
   background-image: radial-gradient(
-    rgba(148, 163, 184, 0.2) 1px,
+    rgba(226, 163, 150, 0.14) 1px,
     transparent 1px
   );
   background-size: 26px 26px;
@@ -163,7 +165,7 @@
 }
 
 .stark-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(226, 163, 150, 0.24);
   border-radius: 9999px;
 }
 
@@ -184,17 +186,17 @@ input[type="range"].stark-slider {
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
-    rgba(56, 189, 248, 0.88) 0%,
-    rgba(34, 211, 238, 0.96) var(--slider-pct, 50%),
-    rgba(255, 255, 255, 0.12) var(--slider-pct, 50%),
-    rgba(255, 255, 255, 0.12) 100%
+    rgba(185, 59, 82, 0.9) 0%,
+    rgba(226, 163, 150, 0.96) var(--slider-pct, 50%),
+    rgba(255, 255, 255, 0.11) var(--slider-pct, 50%),
+    rgba(255, 255, 255, 0.11) 100%
   );
   outline: none;
   transition: filter 150ms ease;
 }
 
 input[type="range"].stark-slider:focus-visible {
-  outline: 2px solid rgba(56, 189, 248, 0.78);
+  outline: 2px solid rgba(226, 163, 150, 0.78);
   outline-offset: 4px;
 }
 
@@ -204,11 +206,11 @@ input[type="range"].stark-slider::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2.5px solid #030509;
+  background: #ede4e6;
+  border: 2.5px solid #000000;
   box-shadow:
-    0 0 0 1px rgba(56, 189, 248, 0.85),
-    0 2px 10px rgba(56, 189, 248, 0.55);
+    0 0 0 1px rgba(226, 163, 150, 0.85),
+    0 2px 10px rgba(185, 59, 82, 0.45);
   cursor: pointer;
   transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease;
 }
@@ -217,19 +219,19 @@ input[type="range"].stark-slider::-webkit-slider-thumb:hover,
 input[type="range"].stark-slider::-webkit-slider-thumb:active {
   transform: scale(1.2);
   box-shadow:
-    0 0 0 2px rgba(125, 211, 252, 0.95),
-    0 0 16px rgba(56, 189, 248, 0.9);
+    0 0 0 2px rgba(240, 200, 191, 0.95),
+    0 0 14px rgba(226, 163, 150, 0.55);
 }
 
 input[type="range"].stark-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #f8fafc;
-  border: 2.5px solid #030509;
+  background: #ede4e6;
+  border: 2.5px solid #000000;
   box-shadow:
-    0 0 0 1px rgba(56, 189, 248, 0.85),
-    0 2px 10px rgba(56, 189, 248, 0.55);
+    0 0 0 1px rgba(226, 163, 150, 0.85),
+    0 2px 10px rgba(185, 59, 82, 0.45);
   cursor: pointer;
 }
 

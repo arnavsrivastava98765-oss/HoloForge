@@ -23,8 +23,8 @@ export const STUDIO_SPRING = {
 export function OrbitalBorderBeam({
   size = 56,
   duration = 5.5,
-  colorFrom = "#38bdf8",
-  colorTo = "#818cf8",
+  colorFrom = "#f0c8bf",
+  colorTo = "#b93b52",
   borderWidth = 1,
   radius = 12,
 }: {
@@ -87,8 +87,8 @@ export function SpotlightPanel({
   children,
   className = "",
   beam = false,
-  beamColorFrom = "#38bdf8",
-  beamColorTo = "#34d399",
+  beamColorFrom = "#e2a396",
+  beamColorTo = "#b93b52",
   onPointerMove,
   ...rest
 }: SpotlightPanelProps) {
@@ -247,10 +247,10 @@ export function CockpitCalibrationLayer() {
         transition={{ duration: 0.7, ease: STUDIO_EASE, delay: 0.15 }}
         className="absolute inset-0"
       >
-        <div className="hidden lg:block absolute left-[256px] 2xl:left-[288px] top-[76px] h-5 w-5 border-l border-t border-white/15" />
-        <div className="hidden lg:block absolute right-[256px] 2xl:right-[288px] top-[76px] h-5 w-5 border-r border-t border-white/15" />
-        <div className="hidden lg:block absolute left-[256px] 2xl:left-[288px] bottom-[56px] h-5 w-5 border-l border-b border-white/12" />
-        <div className="hidden lg:block absolute right-[256px] 2xl:right-[288px] bottom-[56px] h-5 w-5 border-r border-b border-white/12" />
+        <div className="hidden lg:block absolute left-[256px] 2xl:left-[288px] top-[76px] h-5 w-5 border-l border-t border-[#e2a396]/25" />
+        <div className="hidden lg:block absolute right-[256px] 2xl:right-[288px] top-[76px] h-5 w-5 border-r border-t border-[#e2a396]/25" />
+        <div className="hidden lg:block absolute left-[256px] 2xl:left-[288px] bottom-[56px] h-5 w-5 border-l border-b border-[#e2a396]/20" />
+        <div className="hidden lg:block absolute right-[256px] 2xl:right-[288px] bottom-[56px] h-5 w-5 border-r border-b border-[#e2a396]/20" />
       </motion.div>
 
       {/* Initial one-shot laser calibration sweep on mount */}
@@ -262,8 +262,8 @@ export function CockpitCalibrationLayer() {
           className="absolute inset-x-0 top-0 h-[2px]"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.16) 18%, rgba(186,230,253,0.85) 50%, rgba(56,189,248,0.16) 82%, transparent 100%)",
-            boxShadow: "0 0 28px 3px rgba(56, 189, 248, 0.35)",
+              "linear-gradient(90deg, transparent 0%, rgba(185,59,82,0.2) 18%, rgba(240,200,191,0.85) 50%, rgba(185,59,82,0.2) 82%, transparent 100%)",
+            boxShadow: "0 0 24px 2px rgba(226, 163, 150, 0.3)",
           }}
         />
       )}

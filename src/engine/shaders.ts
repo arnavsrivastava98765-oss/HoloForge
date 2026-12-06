@@ -111,12 +111,12 @@ const HOLOGRAM_FRAGMENT = /* glsl */ `
     vec3 halfVec = normalize(normalize(vec3(0.42, 0.88, 0.38)) + normalize(vViewDirection));
     float spec = pow(max(dot(normal, halfVec), 0.0), 34.0);
 
-    vec3 chromaticRim = mix(uEdgeColor, vec3(0.49, 0.56, 1.0), pow(fresnel, 1.85) * 0.52);
+    vec3 studioRim = mix(uEdgeColor, vec3(0.95, 0.84, 0.86), pow(fresnel, 1.9) * 0.45);
 
-    vec3 color = uBaseColor * (0.30 + keyLight * 0.58);
-    color += chromaticRim * fresnel * 1.28;
-    color += uEdgeColor * pow(max(rimLight, 1e-5), 2.5) * 0.24;
-    color += vec3(0.75, 0.94, 1.0) * spec * 0.28;
+    vec3 color = uBaseColor * (0.38 + keyLight * 0.72);
+    color += studioRim * fresnel * 1.18;
+    color += uEdgeColor * pow(max(rimLight, 1e-5), 2.5) * 0.26;
+    color += vec3(0.98, 0.91, 0.92) * spec * 0.36;
 
     // Fine topographic CAD iso-contour rings
     float contourWave = abs(fract(vLocalPosition.y * 12.0 + 0.5) - 0.5);
@@ -125,15 +125,15 @@ const HOLOGRAM_FRAGMENT = /* glsl */ `
 
     float scan = sin((vWorldPosition.y * uScanDensity) - uTime * uScanSpeed);
     scan = smoothstep(0.55, 1.0, scan);
-    color += uEdgeColor * scan * 0.12;
+    color += uEdgeColor * scan * 0.1;
 
     float sweep = smoothstep(0.985, 1.0, sin(vWorldPosition.y * 1.6 - uTime * 0.85));
-    color += mix(uEdgeColor, vec3(0.86, 0.97, 1.0), 0.45) * sweep * 0.55;
+    color += mix(uEdgeColor, vec3(0.98, 0.91, 0.92), 0.5) * sweep * 0.48;
 
-    float shimmer = hash13(floor(vWorldPosition * 90.0)) * 0.045;
+    float shimmer = hash13(floor(vWorldPosition * 90.0)) * 0.04;
     color += shimmer * uEdgeColor;
 
-    float alpha = uOpacity + fresnel * 0.5 + scan * 0.05 + contourLine * 0.04;
+    float alpha = uOpacity + fresnel * 0.48 + scan * 0.04 + contourLine * 0.04;
     color = applyOverlays(color, alpha);
 
     if (uDissolve > 0.001) {
@@ -143,7 +143,7 @@ const HOLOGRAM_FRAGMENT = /* glsl */ `
       }
       float edgeGlow = 1.0 - smoothstep(uDissolve, uDissolve + 0.085, noise);
       float hotEdge = 1.0 - smoothstep(uDissolve, uDissolve + 0.025, noise);
-      color += uEdgeColor * edgeGlow * 1.85 + vec3(0.88, 0.98, 1.0) * hotEdge * 1.2;
+      color += uEdgeColor * edgeGlow * 1.65 + vec3(0.96, 0.88, 0.89) * hotEdge * 1.15;
     }
 
     gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
@@ -160,20 +160,16 @@ const HEATMAP_FRAGMENT = /* glsl */ `
   uniform float uWindStrength;
 
   vec3 pressureRamp(float t) {
-    vec3 wake      = vec3(0.32, 0.18, 0.78);  // deep indigo
-    vec3 violet    = vec3(0.53, 0.36, 1.00);
-    vec3 cyan      = vec3(0.00, 0.94, 1.00);
-    vec3 emerald   = vec3(0.22, 1.00, 0.78);
-    vec3 gold      = vec3(1.00, 0.82, 0.22);
-    vec3 orange    = vec3(1.00, 0.46, 0.10);
-    vec3 crimson   = vec3(1.00, 0.19, 0.35);
+    vec3 wake      = vec3(0.09, 0.06, 0.07);  // deep plum obsidian
+    vec3 mauve     = vec3(0.37, 0.27, 0.29);  // mauve ash midtone
+    vec3 laminar   = vec3(0.89, 0.64, 0.59);  // rose-bronze laminar flow
+    vec3 compress  = vec3(0.73, 0.23, 0.32);  // wine bordeaux compression
+    vec3 hotspot   = vec3(0.88, 0.11, 0.28);  // ruby stagnation
 
-    vec3 color = mix(wake, violet, smoothstep(0.00, 0.16, t));
-    color = mix(color, cyan,    smoothstep(0.16, 0.36, t));
-    color = mix(color, emerald, smoothstep(0.36, 0.50, t));
-    color = mix(color, gold,    smoothstep(0.50, 0.68, t));
-    color = mix(color, orange,  smoothstep(0.68, 0.84, t));
-    color = mix(color, crimson, smoothstep(0.84, 1.00, t));
+    vec3 color = mix(wake, mauve, smoothstep(0.00, 0.28, t));
+    color = mix(color, laminar,   smoothstep(0.28, 0.54, t));
+    color = mix(color, compress,  smoothstep(0.54, 0.78, t));
+    color = mix(color, hotspot,   smoothstep(0.78, 1.00, t));
     return color;
   }
 
@@ -231,20 +227,20 @@ export interface SurfaceUniforms {
 function createSurfaceUniforms(): SurfaceUniforms {
   return {
     uTime: { value: 0 },
-    uOpacity: { value: 0.46 },
-    uBaseColor: { value: new Color("#0a4a63") },
-    uEdgeColor: { value: new Color("#00f0ff") },
+    uOpacity: { value: 0.56 },
+    uBaseColor: { value: new Color("#1a1215") },
+    uEdgeColor: { value: new Color("#e2a396") },
     uFresnelPower: { value: 2.35 },
     uScanDensity: { value: 26 },
     uScanSpeed: { value: 1.35 },
     uBrushRadius: { value: 0.32 },
     uBrushActive: { value: 0 },
     uBrushPoint: { value: new Vector3() },
-    uBrushColor: { value: new Color("#8af7ff") },
+    uBrushColor: { value: new Color("#f0c8bf") },
     uSlicerActive: { value: 0 },
     uSlicerHeight: { value: 0 },
     uBandWidth: { value: 0.018 },
-    uBandColor: { value: new Color("#ff3158") },
+    uBandColor: { value: new Color("#b93b52") },
     uPulse: { value: 0 },
     uDissolve: { value: 0 },
     uWindDirection: { value: new Vector3(1, 0, 0) },
@@ -305,18 +301,6 @@ const PARTICLE_VERTEX = /* glsl */ `
   varying float vPressure;
   varying float vAlpha;
 
-  vec3 flowRamp(float t) {
-    vec3 laminar    = vec3(0.00, 0.86, 1.00);
-    vec3 compress   = vec3(1.00, 0.72, 0.20);
-    vec3 stagnation = vec3(1.00, 0.24, 0.32);
-    vec3 wake       = vec3(0.55, 0.36, 1.00);
-
-    vec3 color = mix(laminar, compress, smoothstep(0.30, 0.62, t));
-    color = mix(color, stagnation, smoothstep(0.62, 0.86, t));
-    color = mix(color, wake, smoothstep(0.86, 1.00, t));
-    return color;
-  }
-
   void main() {
     vPressure = aPressure;
 
@@ -339,13 +323,13 @@ const PARTICLE_FRAGMENT = /* glsl */ `
   varying float vAlpha;
 
   vec3 flowRamp(float t) {
-    vec3 laminar    = vec3(0.00, 0.86, 1.00);
-    vec3 compress   = vec3(1.00, 0.72, 0.20);
-    vec3 stagnation = vec3(1.00, 0.24, 0.32);
-    vec3 wake       = vec3(0.55, 0.36, 1.00);
+    vec3 laminar    = vec3(0.93, 0.87, 0.88);
+    vec3 compress   = vec3(0.89, 0.64, 0.59);
+    vec3 stagnation = vec3(0.84, 0.28, 0.38);
+    vec3 wake       = vec3(0.50, 0.66, 0.58);
 
-    vec3 color = mix(laminar, compress, smoothstep(0.30, 0.62, t));
-    color = mix(color, stagnation, smoothstep(0.62, 0.86, t));
+    vec3 color = mix(laminar, compress, smoothstep(0.32, 0.64, t));
+    color = mix(color, stagnation, smoothstep(0.64, 0.86, t));
     color = mix(color, wake, smoothstep(0.86, 1.00, t));
     return color;
   }
@@ -361,7 +345,7 @@ const PARTICLE_FRAGMENT = /* glsl */ `
     float glow = 1.0 - smoothstep(0.0, 0.5, d);
 
     vec3 color = flowRamp(clamp(vPressure, 0.0, 1.0));
-    color += vec3(0.92, 0.98, 1.0) * core * 0.72;
+    color += vec3(0.98, 0.92, 0.93) * core * 0.65;
 
     float alpha = vAlpha * (glow * 0.78 + core * 0.95);
 
@@ -458,8 +442,8 @@ const GRID_FRAGMENT = /* glsl */ `
     float strength = rings * 0.52 + spokes * 0.28 + cardinals * 0.35 + pulse * 0.4 + brushBeacon;
     float falloff = 1.0 - smoothstep(0.24, 1.0, radial);
 
-    vec3 color = mix(uColor, vec3(0.75, 0.94, 1.0), clamp(brushBeacon, 0.0, 0.6)) * strength;
-    float alpha = strength * falloff * 0.65;
+    vec3 color = mix(uColor, vec3(0.94, 0.78, 0.75), clamp(brushBeacon, 0.0, 0.75)) * strength;
+    float alpha = strength * falloff * 0.5;
 
     gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
     #include <tonemapping_fragment>
@@ -483,7 +467,7 @@ export function createFloorGridMaterial(): {
 } {
   const uniforms: GridUniforms = {
     uTime: { value: 0 },
-    uColor: { value: new Color("#38bdf8") },
+    uColor: { value: new Color("#856b70") },
     uRadius: { value: 14 },
     uRingSpacing: { value: 0.72 },
     uSpokeCount: { value: 48 },
@@ -616,7 +600,7 @@ export function createSymmetryPlaneMaterial(): {
   uniforms: { uColor: { value: Color }; uTime: { value: number }; uOpacity: { value: number } };
 } {
   const uniforms = {
-    uColor: { value: new Color("#865dff") },
+    uColor: { value: new Color("#b93b52") },
     uTime: { value: 0 },
     uOpacity: { value: 0 },
   };
