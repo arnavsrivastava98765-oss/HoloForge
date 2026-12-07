@@ -1,11 +1,15 @@
 # HoloForge — Aerospace Sculpt & Wind Tunnel Studio
 
-HoloForge is a real-time browser-based 3D CAD sculpting studio and aerodynamic wind tunnel built with **React 19**, **Three.js**, **TypeScript**, **Motion**, **Tailwind CSS**, and **MediaPipe Tasks Vision**. Sculpt parametric aerospace shells and ergonomic meshes directly with mouse or webcam hand tracking, inspect thermal stress and slicer layers live, run particle airflow simulations, and export ready-to-slice `.stl` models.
+**Live Studio:** [holo-forge.vercel.app](https://holo-forge.vercel.app)
+
+HoloForge (`by-Arnavvv`) is a real-time browser-based 3D CAD sculpting studio and aerodynamic wind tunnel built with **React 19**, **Three.js**, **TypeScript**, **Motion**, **Tailwind CSS**, and **MediaPipe Tasks Vision** — featuring a **30-second monochrome cursor-swarm opening showcase** (`Enter` / `Esc` / click to skip) and a pitch-black **Rose Bronze & Bordeaux** studio cockpit. Sculpt parametric aerospace shells and ergonomic meshes directly with mouse or webcam hand tracking, inspect thermal stress and slicer layers live, run particle airflow simulations, and export ready-to-slice `.stl` models.
 
 ---
 
 ## Core Capabilities
 
+- **30s Cursor-Swarm Opening (`CinematicIntro`, `CursorSwarmCanvas`, `PerimeterComputerHud`)**
+  - `3,600` micro-cursors assemble **HOLOFORGE** and compact **`by-Arnavvv`**, trace wires launch `7` hollow wireframe telemetry modules (`18.3s–26.7s`), then unlock unified illumination (`26.7s`) before dispersing into the 3D stage. Press `Enter`, `Escape`, or click once anytime to skip immediately.
 - **Live 3D Mesh Sculpting (`SculptMesh`)**
   - Four brush modes: **Pull**, **Carve**, **Inflate**, and **Smooth** (`src/constants.ts`).
   - Toggleable **Mirror Symmetry** across the bilateral axis, adjustable brush radius & strength, and a **20-step Undo/Redo** stack.
@@ -68,6 +72,7 @@ npm run preview
 
 | Key | Action |
 | --- | --- |
+| `Enter` / `Esc` | Skip 30s Opening Sequence |
 | `1` – `5` | Load CAD Preset |
 | `W` | Toggle Wind Tunnel |
 | `H` | Toggle Thermal Heatmap |
@@ -75,6 +80,8 @@ npm run preview
 | `L` | Toggle Slicer Mode |
 | `Space` | Run Auto-Streamline |
 | `Z` / `Y` | Undo / Redo |
+| `R` | Reset Active Geometry |
+| `F` | Toggle Fullscreen |
 | `E` | Export `.STL` |
 
 ---
@@ -89,16 +96,16 @@ npm run preview
 └── src/
     ├── App.tsx                # Viewport host & HUD composition
     ├── constants.ts           # Presets, brush tools, hotkeys & aero constants
-    ├── index.css              # OKLCH studio tokens, glass borders & animations
+    ├── index.css              # Pitch-black OKLCH rose-bronze/bordeaux tokens & animations
     ├── types.ts               # Core engine, UI & telemetry interfaces
     ├── audio/
     │   └── AudioEngine.ts     # Web Audio procedural sound effects
     ├── components/
     │   ├── ui/
-    │   │   ├── CinematicIntro.tsx       # 50s monochrome opening showcase
-    │   │   ├── CursorSwarmCanvas.tsx    # 3,600+ micro-cursor trajectory canvas engine
+    │   │   ├── CinematicIntro.tsx       # 30s monochrome opening showcase (Enter/Esc/Click skip)
+    │   │   ├── CursorSwarmCanvas.tsx    # 3,600 micro-cursor trajectory canvas engine
     │   │   ├── LiveCodeEcho.tsx         # Live typed CAD command stream
-    │   │   ├── PerimeterComputerHud.tsx # Scattered monochrome engineering modules
+    │   │   ├── PerimeterComputerHud.tsx # 7 wireframe-first engineering modules (fill at 26.7s)
     │   │   ├── StudioCursor.tsx         # Physics-spring reticle & click ripples
     │   │   └── StudioPrimitives.tsx     # Glass surfaces & motion controls
     │   ├── BiometricPip.tsx   # Vision PiP & hand link status

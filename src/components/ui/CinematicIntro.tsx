@@ -13,13 +13,13 @@ interface CinematicIntroProps {
 }
 
 const STUDIO_CALM_EASE = [0.22, 1, 0.36, 1] as const;
-const TOTAL_INTRO_MS = 50000;
+const TOTAL_INTRO_MS = 30000;
 
 /**
- * 50-second sequential monochrome atelier showcase:
- * Phase 1-3 (0-30.5s): Pure black space -> lone cursor -> 3,600 pointers forge HOLOFORGE + compact "by-Arnavvv"
- * Phase 4 (30.5-45.8s): Outward trace wires & 950 pointers build scattered computer surroundings
- * Phase 5 (45.8-50.0s): Calm equilibrium -> release into Screen 2 3D viewport
+ * 30-second sequential monochrome atelier showcase (exact 0.6x proportional pacing):
+ * Phase 1-3 (0-18.3s): Pure black space -> lone cursor -> 3,600 pointers forge HOLOFORGE + compact "by-Arnavvv"
+ * Phase 4 (18.3-26.7s): Outward trace wires & 950 pointers build hollow wireframe computer surroundings
+ * Phase 5 (26.7-30.0s): Unified illumination fill -> dispersion -> release into Screen 2 3D viewport
  */
 export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   const prefersReduced = Boolean(useReducedMotion());
@@ -33,7 +33,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     h: typeof window !== "undefined" ? window.innerHeight : 900,
   }));
   const [progressPct, setProgressPct] = useState(prefersReduced ? 100 : 0);
-  const [elapsedSec, setElapsedSec] = useState(prefersReduced ? 50 : 0);
+  const [elapsedSec, setElapsedSec] = useState(prefersReduced ? 30 : 0);
   const [skippedExit, setSkippedExit] = useState(false);
 
   const triggerFinish = (skipped = false): void => {
@@ -42,7 +42,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     }
     completedRef.current = true;
     setProgressPct(100);
-    setElapsedSec(50);
+    setElapsedSec(30);
 
     if (skipped) {
       if (document.activeElement instanceof HTMLElement) {
@@ -89,7 +89,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     }
 
     const startTime = performance.now();
-    const fillSpan = TOTAL_INTRO_MS - 1800;
+    const fillSpan = TOTAL_INTRO_MS - 1080;
     let raf = 0;
 
     const tick = (now: number): void => {
@@ -144,7 +144,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       <motion.div
         initial={{ opacity: prefersReduced ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 4.5, delay: prefersReduced ? 0 : 8.5 }}
+        transition={{ duration: 2.7, delay: prefersReduced ? 0 : 5.1 }}
         className="pointer-events-none absolute inset-0"
         style={{
           background:
@@ -154,12 +154,12 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       <motion.div
         initial={{ opacity: prefersReduced ? 0.28 : 0 }}
         animate={{ opacity: 0.24 }}
-        transition={{ duration: 4.0, delay: prefersReduced ? 0 : 30.8 }}
+        transition={{ duration: 2.4, delay: prefersReduced ? 0 : 18.48 }}
         className="pointer-events-none absolute inset-0 studio-dot-matrix"
       />
       <div className="pointer-events-none absolute inset-0 studio-grain" />
 
-      {/* Scattered Monochrome Computer Surrounds (triggered AFTER alphabets finish at 30.5s) */}
+      {/* Scattered Monochrome Computer Surrounds (triggered AFTER alphabets finish at 18.3s) */}
       <PerimeterComputerHud
         vw={vp.w}
         vh={vp.h}
@@ -171,7 +171,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       {/* High-DPI 3,600 Micro White-Cursor Swarm Engine */}
       <CursorSwarmCanvas reducedMotion={prefersReduced} />
 
-      {/* Monochrome Light Fill Inside Completed Alphabets — waited cleanly until surroundings also finish (t = 44.5s) */}
+      {/* Monochrome Light Fill Inside Completed Alphabets — waited cleanly until surroundings also finish (t = 26.7s) */}
       <div className="pointer-events-none fixed inset-0 z-30">
         {/* Upper Title: HOLOFORGE synced cleanly with Canvas (top: 43%) */}
         <div
@@ -186,8 +186,8 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             }}
             animate={{ opacity: 0.96, filter: "blur(0px)" }}
             transition={{
-              duration: 2.2,
-              delay: prefersReduced ? 0 : 44.5,
+              duration: 1.32,
+              delay: prefersReduced ? 0 : 26.7,
               ease: STUDIO_CALM_EASE,
             }}
             className="font-hero whitespace-nowrap font-extrabold leading-none tracking-normal text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-100 to-zinc-400 drop-shadow-[0_0_26px_rgba(255,255,255,0.18)]"
@@ -214,8 +214,8 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
               opacity: 1,
             }}
             transition={{
-              duration: 1.8,
-              delay: prefersReduced ? 0 : 44.75,
+              duration: 1.08,
+              delay: prefersReduced ? 0 : 26.85,
               ease: [0.25, 0.08, 0.25, 1],
             }}
             className="relative whitespace-nowrap px-2 font-serif italic leading-none tracking-normal text-zinc-100 drop-shadow-[0_0_16px_rgba(255,255,255,0.22)]"

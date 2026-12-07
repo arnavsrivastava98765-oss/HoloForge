@@ -11,7 +11,7 @@ interface PerimeterComputerHudProps {
 }
 
 const STUDIO_EASE = [0.22, 1, 0.36, 1] as const;
-const UNIFIED_FILL_SEC = 44.5;
+const UNIFIED_FILL_SEC = 26.7;
 
 const SHADER_CODE_LINES = [
   "float ndotv = dot(normal, view);",
@@ -22,10 +22,10 @@ const SHADER_CODE_LINES = [
 ] as const;
 
 const KERNEL_TASKS = [
-  { label: 'loft("HOLOFORGE")', status: "WIRE", delayMs: 32000 },
-  { label: 'hallmark("by-Arnavvv")', status: "WIRE", delayMs: 34400 },
-  { label: "routes.dispatch(950)", status: "DONE", delayMs: 36800 },
-  { label: "surface.illuminate()", status: "SYNC", delayMs: 39400 },
+  { label: 'loft("HOLOFORGE")', status: "WIRE", delayMs: 19200 },
+  { label: 'hallmark("by-Arnavvv")', status: "WIRE", delayMs: 20640 },
+  { label: "routes.dispatch(950)", status: "DONE", delayMs: 22080 },
+  { label: "surface.illuminate()", status: "SYNC", delayMs: 23640 },
 ] as const;
 
 const HEX_FRAMES = [
@@ -38,7 +38,7 @@ const EQUALIZER_WEIGHTS = [
   0.38, 0.72, 0.52, 0.88, 0.64, 0.8, 0.44, 0.85, 0.58, 0.7, 0.92, 0.5,
 ] as const;
 
-/** Unfilled hollow wireframe panel backdrop that ONLY receives surface fill at `t = 44.5s`. */
+/** Unfilled hollow wireframe panel backdrop that ONLY receives surface fill at `t = 26.7s`. */
 function UnifiedPanelSurface({
   delay,
   reduced,
@@ -53,7 +53,7 @@ function UnifiedPanelSurface({
         initial={{ opacity: reduced ? 1 : 0 }}
         animate={{ opacity: 1 }}
         transition={{
-          duration: 1.8,
+          duration: 1.08,
           delay: reduced ? 0 : UNIFIED_FILL_SEC,
           ease: STUDIO_EASE,
         }}
@@ -76,7 +76,7 @@ function UnifiedPanelSurface({
           initial={{ pathLength: reduced ? 1 : 0, opacity: reduced ? 1 : 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
           transition={{
-            duration: 2.2,
+            duration: 1.32,
             delay: reduced ? 0 : delay,
             ease: STUDIO_EASE,
           }}
@@ -117,7 +117,7 @@ function SequentialTypedCode({
         } else {
           setCharCount(c);
         }
-      }, 40);
+      }, 24);
     }, baseDelayMs);
 
     return () => {
@@ -198,7 +198,7 @@ function TaskLine({
         } else {
           setCount(idx);
         }
-      }, 38);
+      }, 23);
     }, delayMs);
 
     return () => {
@@ -241,8 +241,8 @@ function TaskLine({
 
 /**
  * Pure monochrome scattered engineering modules:
- * 30.5s - 44.5s: Traced as hollow unfilled wireframes & skeleton outlines.
- * 44.5s+: Everything (letters + surrounds) fills cleanly with crisp alabaster/graphite light at once.
+ * 18.3s - 26.7s: Traced as hollow unfilled wireframes & skeleton outlines.
+ * 26.7s+: Everything (letters + surrounds) fills cleanly with crisp alabaster/graphite light at once.
  */
 export function PerimeterComputerHud({
   vw,
@@ -257,7 +257,7 @@ export function PerimeterComputerHud({
     if (reducedMotion) return;
     const iv = window.setInterval(() => {
       setHexTick((v) => (v + 1) % HEX_FRAMES.length);
-    }, 420);
+    }, 260);
     return () => window.clearInterval(iv);
   }, [reducedMotion]);
 
@@ -266,7 +266,7 @@ export function PerimeterComputerHud({
   }
 
   const rects = getScatteredSurroundingRects(vw, vh);
-  const clampedSec = Math.min(50, Math.floor(elapsedSec));
+  const clampedSec = Math.min(30, Math.floor(elapsedSec));
   const illuminated = reducedMotion || elapsedSec >= UNIFIED_FILL_SEC;
 
   return (
@@ -278,14 +278,14 @@ export function PerimeterComputerHud({
       <motion.div
         initial={{ opacity: reducedMotion ? 1 : 0, scaleX: reducedMotion ? 1 : 0.3 }}
         animate={{ opacity: 0.72, scaleX: 1 }}
-        transition={{ duration: 2.0, delay: reducedMotion ? 0 : 30.6, ease: STUDIO_EASE }}
-        className={`absolute top-2.5 inset-x-6 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8.5px] uppercase tracking-[0.26em] transition-colors duration-1000 ${
+        transition={{ duration: 1.2, delay: reducedMotion ? 0 : 18.36, ease: STUDIO_EASE }}
+        className={`absolute top-2.5 inset-x-6 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8.5px] uppercase tracking-[0.26em] transition-colors duration-700 ${
           illuminated ? "text-zinc-300" : "text-zinc-600"
         }`}
       >
         <span className="flex items-center gap-1.5">
           <span
-            className={`h-1 w-1 rounded-full transition-colors duration-1000 ${
+            className={`h-1 w-1 rounded-full transition-colors duration-700 ${
               illuminated ? "bg-white" : "bg-zinc-500"
             }`}
           />
@@ -293,28 +293,28 @@ export function PerimeterComputerHud({
         </span>
         <span className="hidden lg:inline">BY-ARNAVVV</span>
         <span className="tabular-nums">
-          00:{String(clampedSec).padStart(2, "0")} / 00:50 · {progressPct}%
+          00:{String(clampedSec).padStart(2, "0")} / 00:30 · {progressPct}%
         </span>
       </motion.div>
 
       <motion.div
         initial={{ opacity: reducedMotion ? 1 : 0, scaleX: reducedMotion ? 1 : 0.3 }}
         animate={{ opacity: 0.68, scaleX: 1 }}
-        transition={{ duration: 2.0, delay: reducedMotion ? 0 : 30.9, ease: STUDIO_EASE }}
-        className={`absolute bottom-2.5 inset-x-6 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8.5px] uppercase tracking-[0.24em] transition-colors duration-1000 ${
+        transition={{ duration: 1.2, delay: reducedMotion ? 0 : 18.54, ease: STUDIO_EASE }}
+        className={`absolute bottom-2.5 inset-x-6 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8.5px] uppercase tracking-[0.24em] transition-colors duration-700 ${
           illuminated ? "text-zinc-300" : "text-zinc-600"
         }`}
       >
         <span>SYNE + INSTRUMENT SERIF MONOCHROME</span>
-        <span>CLICK OR ESC TO ENTER</span>
+        <span>ENTER OR CLICK TO SKIP</span>
       </motion.div>
 
-      {/* Node 0: Staggered Upper-Left Monochrome Shader Code Editor (Wireframe -> Fill at 44.5s) */}
+      {/* Node 0: Staggered Upper-Left Monochrome Shader Code Editor (Wireframe -> Fill at 26.7s) */}
       <motion.div
         data-hud-node="0"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 31.1 }}
+        transition={{ duration: 0.84, delay: reducedMotion ? 0 : 18.66 }}
         style={{
           left: rects[0].x,
           top: rects[0].y,
@@ -323,9 +323,9 @@ export function PerimeterComputerHud({
         }}
         className="absolute rounded-[8px] px-3 py-2"
       >
-        <UnifiedPanelSurface delay={31.1} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={18.66} reduced={reducedMotion} />
         <div
-          className={`relative z-10 mb-1 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+          className={`relative z-10 mb-1 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-500"
           }`}
         >
@@ -334,7 +334,7 @@ export function PerimeterComputerHud({
         </div>
         <SequentialTypedCode
           lines={SHADER_CODE_LINES}
-          baseDelayMs={31800}
+          baseDelayMs={19080}
           illuminated={illuminated}
           reduced={reducedMotion}
         />
@@ -345,7 +345,7 @@ export function PerimeterComputerHud({
         data-hud-node="1"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 31.6 }}
+        transition={{ duration: 0.84, delay: reducedMotion ? 0 : 18.96 }}
         style={{
           left: rects[1].x,
           top: rects[1].y,
@@ -354,9 +354,9 @@ export function PerimeterComputerHud({
         }}
         className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2"
       >
-        <UnifiedPanelSurface delay={31.6} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={18.96} reduced={reducedMotion} />
         <div
-          className={`relative z-10 flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+          className={`relative z-10 flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-700 ${
             illuminated ? "text-zinc-100" : "text-zinc-500"
           }`}
         >
@@ -364,7 +364,7 @@ export function PerimeterComputerHud({
           <span>16/16</span>
         </div>
         <div
-          className={`relative z-10 flex items-center justify-between font-mono text-[9px] tabular-nums transition-colors duration-1000 ${
+          className={`relative z-10 flex items-center justify-between font-mono text-[9px] tabular-nums transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-500"
           }`}
         >
@@ -378,7 +378,7 @@ export function PerimeterComputerHud({
         data-hud-node="2"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 32.1 }}
+        transition={{ duration: 0.84, delay: reducedMotion ? 0 : 19.26 }}
         style={{
           left: rects[2].x,
           top: rects[2].y,
@@ -387,23 +387,23 @@ export function PerimeterComputerHud({
         }}
         className="absolute flex flex-col justify-between rounded-[8px] px-2.5 py-2"
       >
-        <UnifiedPanelSurface delay={32.1} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={19.26} reduced={reducedMotion} />
         <div
-          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.18em] transition-colors duration-1000 ${
+          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.18em] transition-colors duration-700 ${
             illuminated ? "text-zinc-200" : "text-zinc-500"
           }`}
         >
           SWARM // TRAILS
         </div>
         <div
-          className={`relative z-10 font-mono text-[13px] font-semibold tabular-nums transition-colors duration-1000 ${
+          className={`relative z-10 font-mono text-[13px] font-semibold tabular-nums transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-500"
           }`}
         >
           3,600 PTRS
         </div>
         <div
-          className={`relative z-10 font-mono text-[8px] tabular-nums transition-colors duration-1000 ${
+          className={`relative z-10 font-mono text-[8px] tabular-nums transition-colors duration-700 ${
             illuminated ? "text-zinc-300" : "text-zinc-600"
           }`}
         >
@@ -411,12 +411,12 @@ export function PerimeterComputerHud({
         </div>
       </motion.div>
 
-      {/* Node 3: Mid-Right Slender Vertical Spectrum (Hollow wireframe bars -> Filled white bars at 44.5s) */}
+      {/* Node 3: Mid-Right Slender Vertical Spectrum (Hollow wireframe bars -> Filled white bars at 26.7s) */}
       <motion.div
         data-hud-node="3"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 32.6 }}
+        transition={{ duration: 0.84, delay: reducedMotion ? 0 : 19.56 }}
         style={{
           left: rects[3].x,
           top: rects[3].y,
@@ -425,9 +425,9 @@ export function PerimeterComputerHud({
         }}
         className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2.5"
       >
-        <UnifiedPanelSurface delay={32.6} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={19.56} reduced={reducedMotion} />
         <div
-          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-500"
           }`}
         >
@@ -453,12 +453,12 @@ export function PerimeterComputerHud({
                 }
                 transition={{
                   repeat: reducedMotion ? 0 : Infinity,
-                  duration: 2.5 + (idx % 4) * 0.35,
-                  delay: reducedMotion ? 0 : 32.8 + idx * 0.06,
+                  duration: 1.8 + (idx % 4) * 0.25,
+                  delay: reducedMotion ? 0 : 19.68 + idx * 0.036,
                   ease: "easeInOut",
                 }}
                 style={{ transformOrigin: "bottom" }}
-                className={`relative h-full w-full rounded-t-[1.5px] border border-white/25 transition-all duration-1000 ${
+                className={`relative h-full w-full rounded-t-[1.5px] border border-white/25 transition-all duration-700 ${
                   illuminated
                     ? "bg-gradient-to-t from-zinc-600/80 via-zinc-200/90 to-white border-white/60"
                     : "bg-transparent"
@@ -468,7 +468,7 @@ export function PerimeterComputerHud({
           ))}
         </div>
         <div
-          className={`relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] tabular-nums transition-colors duration-1000 ${
+          className={`relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] tabular-nums transition-colors duration-700 ${
             illuminated ? "text-zinc-200" : "text-zinc-600"
           }`}
         >
@@ -482,7 +482,7 @@ export function PerimeterComputerHud({
         data-hud-node="4"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 32.0 }}
+        transition={{ duration: 0.84, delay: reducedMotion ? 0 : 19.2 }}
         style={{
           left: rects[4].x,
           top: rects[4].y,
@@ -491,9 +491,9 @@ export function PerimeterComputerHud({
         }}
         className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2"
       >
-        <UnifiedPanelSurface delay={32.0} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={19.2} reduced={reducedMotion} />
         <div
-          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+          className={`relative z-10 border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-500"
           }`}
         >
@@ -518,7 +518,7 @@ export function PerimeterComputerHud({
         data-hud-node="5"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.3, delay: reducedMotion ? 0 : 33.4 }}
+        transition={{ duration: 0.78, delay: reducedMotion ? 0 : 20.04 }}
         style={{
           left: rects[5].x,
           top: rects[5].y,
@@ -527,11 +527,11 @@ export function PerimeterComputerHud({
         }}
         className="absolute flex items-center justify-between rounded-[8px] px-3 font-mono text-[8.5px] tracking-widest tabular-nums"
       >
-        <UnifiedPanelSurface delay={33.4} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={20.04} reduced={reducedMotion} />
         {HEX_FRAMES[hexTick].map((cell, i) => (
           <span
             key={i}
-            className={`relative z-10 transition-colors duration-1000 ${
+            className={`relative z-10 transition-colors duration-700 ${
               illuminated
                 ? i === 1
                   ? "text-white"
@@ -543,7 +543,7 @@ export function PerimeterComputerHud({
           </span>
         ))}
         <span
-          className={`relative z-10 transition-colors duration-1000 ${
+          className={`relative z-10 transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-600"
           }`}
         >
@@ -551,12 +551,12 @@ export function PerimeterComputerHud({
         </span>
       </motion.div>
 
-      {/* Node 6: Lower-Right Azimuth Compass & Airfoil Curve (Unfilled stroke until 44.5s) */}
+      {/* Node 6: Lower-Right Azimuth Compass & Airfoil Curve (Unfilled stroke until 26.7s) */}
       <motion.div
         data-hud-node="6"
         initial={{ opacity: reducedMotion ? 1 : 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, delay: reducedMotion ? 0 : 33.0 }}
+        transition={{ duration: 0.84, delay: reducedMotion ? 0 : 19.8 }}
         style={{
           left: rects[6].x,
           top: rects[6].y,
@@ -565,9 +565,9 @@ export function PerimeterComputerHud({
         }}
         className="absolute flex flex-col justify-between rounded-[8px] px-3 py-2"
       >
-        <UnifiedPanelSurface delay={33.0} reduced={reducedMotion} />
+        <UnifiedPanelSurface delay={19.8} reduced={reducedMotion} />
         <div
-          className={`relative z-10 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-1000 ${
+          className={`relative z-10 flex items-center justify-between border-b border-white/[0.08] pb-1 font-mono text-[8px] uppercase tracking-[0.2em] transition-colors duration-700 ${
             illuminated ? "text-white" : "text-zinc-500"
           }`}
         >
@@ -618,7 +618,7 @@ export function PerimeterComputerHud({
           </motion.svg>
 
           <svg viewBox="0 0 160 54" className="h-12 flex-1">
-            {/* Airfoil contour remains transparent fill until t = 44.5s */}
+            {/* Airfoil contour remains transparent fill until t = 26.7s */}
             <motion.path
               d="M 10 34 C 34 8, 86 10, 150 32 C 98 42, 42 42, 10 34 Z"
               stroke={illuminated ? "#ffffff" : "rgba(255,255,255,0.42)"}
@@ -633,11 +633,11 @@ export function PerimeterComputerHud({
               }}
               transition={{
                 pathLength: {
-                  duration: 5.8,
-                  delay: reducedMotion ? 0 : 33.8,
+                  duration: 3.48,
+                  delay: reducedMotion ? 0 : 20.28,
                   ease: STUDIO_EASE,
                 },
-                fill: { duration: 1.4, ease: STUDIO_EASE },
+                fill: { duration: 0.84, ease: STUDIO_EASE },
               }}
             />
             <motion.path
@@ -649,8 +649,8 @@ export function PerimeterComputerHud({
               initial={{ pathLength: reducedMotion ? 1 : 0 }}
               animate={{ pathLength: 1 }}
               transition={{
-                duration: 5.0,
-                delay: reducedMotion ? 0 : 35.4,
+                duration: 3.0,
+                delay: reducedMotion ? 0 : 21.24,
                 ease: STUDIO_EASE,
               }}
             />
@@ -658,7 +658,7 @@ export function PerimeterComputerHud({
         </div>
 
         <div
-          className={`relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] tabular-nums transition-colors duration-1000 ${
+          className={`relative z-10 flex items-center justify-between border-t border-white/[0.08] pt-1 font-mono text-[8px] tabular-nums transition-colors duration-700 ${
             illuminated ? "text-zinc-200" : "text-zinc-600"
           }`}
         >
